@@ -1,16 +1,17 @@
 @extends('layouts.demo')
 
-@section('title', __('Court Owner Login'))
+@php($isPlatformAdminLogin = $isPlatformAdminLogin ?? false)
+@section('title', __('Sign in'))
 @section('page', 'owner-login')
 
 @section('content')
     <div class="wrap page login-page owner-login-page">
         <div class="details login-auth-layout">
-            <form class="panel stack login-form-card" method="POST" action="{{ route('admin.login.submit') }}">
+            <form class="panel stack login-form-card" method="POST" action="{{ $isPlatformAdminLogin ? route('super_admin.login.submit') : route('admin.login.submit') }}">
                 @csrf
 
                 <div class="login-form-heading">
-                    <div><strong>{{ __('Court management starts here') }}</strong><small>{{ __('Sign in to your facility account to manage your bookings.') }}</small></div>
+                    <div><strong>{{ __('Sign in to your Gang account') }}</strong><small>{{ __('Manage your courts and bookings.') }}</small></div>
                 </div>
 
                 @if (session('success'))
@@ -31,7 +32,7 @@
                     <input type="password" name="password" autocomplete="current-password" required>
                 </label>
 
-                <button type="submit">{{ __('Court Owner Login') }}</button>
+                <button type="submit">{{ __('Sign in') }}</button>
             </form>
 
             @include('pages.owner-auth-panel')

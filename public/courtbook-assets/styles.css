@@ -373,6 +373,12 @@ main {
 .home-hero-copy h1 span {
     color: #93e8aa;
 }
+[dir="rtl"] .home-hero-copy h1 {
+    max-width: none;
+    text-align: right;
+    line-height: 1.08;
+    letter-spacing: 0;
+}
 .home-hero-copy > p {
     max-width: 39ch;
     margin: 0 0 1.5rem;
@@ -557,7 +563,7 @@ main {
     z-index: 2;
     width: min(900px, calc(100% - 48px));
     margin: -1.35rem auto 0;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
     padding: 0.7rem;
     border-color: light-dark(#e5eee7, var(--night-line));
     border-radius: 18px;
@@ -611,7 +617,74 @@ main {
     text-underline-offset: 3px;
 }
 .home-sports-grid {
+    display: flex;
+    width: max-content;
     gap: 0.85rem;
+}
+.home-sports-slider {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.8rem;
+}
+.home-sports-window {
+    min-width: 0;
+    overflow: auto hidden;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+.home-sports-window::-webkit-scrollbar { display: none; }
+.home-sports-slider-arrow {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid light-dark(#dce8de, var(--night-line));
+    border-radius: 50%;
+    background: light-dark(#fff, var(--night-panel));
+    color: light-dark(#176b45, var(--night-green));
+    font-size: 1.25rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+.home-sports-slider-arrow:hover { background: light-dark(#edf5dc, var(--night-raised)); }
+.home-sport-icon-card {
+    position: relative;
+    display: flex;
+    flex: 0 0 clamp(128px, 16vw, 176px);
+    min-height: 160px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    scroll-snap-align: start;
+    border: 1px solid light-dark(#e1ebe3, var(--night-line));
+    background: light-dark(#fff, var(--night-panel));
+    color: light-dark(#20372a, var(--night-ink));
+}
+.home-sport-icon-card::after { display: none; }
+.home-sport-icon-card .home-sport-card-icon {
+    position: static;
+    width: 66px;
+    height: 66px;
+    border: 0;
+    border-radius: 22px;
+    background: light-dark(#eff7eb, var(--night-raised));
+    font-size: 2.25rem;
+    backdrop-filter: none;
+}
+.home-sport-icon-card .home-sport-card-copy {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.18rem;
+    color: light-dark(#20372a, var(--night-ink));
+}
+.home-sport-icon-card .home-sport-card-copy strong { color: inherit; }
+.home-sport-icon-card .home-sport-card-copy small { color: light-dark(#738177, var(--night-muted)); }
+.home-sport-icon-card .home-sport-card-arrow { bottom: 0.7rem; inset-inline-end: 0.8rem; color: light-dark(#176b45, var(--night-green)); }
 }
 .home-sport-card {
     min-height: 175px;
@@ -2677,9 +2750,14 @@ dialog h2 {
     color: #fff;
 }
 .gang-logout-leave {
-    border-color: light-dark(#f1d2d2, var(--night-line));
-    background: light-dark(#fff, var(--night-panel));
-    color: light-dark(#a12b2b, var(--night-danger-ink));
+    border-color: light-dark(#b91c1c, #7f1d1d);
+    background: light-dark(#dc2626, #b91c1c);
+    color: #fff;
+}
+.gang-logout-leave:hover {
+    border-color: light-dark(#991b1b, #7f1d1d);
+    background: light-dark(#b91c1c, #991b1b);
+    color: #fff;
 }
 @keyframes gangLogoutFade {
     from {
@@ -3320,6 +3398,15 @@ progress {
 /* Player profile */
 .profile-page {
     max-width: 1080px;
+}
+.profile-save-status {
+    margin: 0 0 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid light-dark(#b9dfc4, var(--night-line));
+    border-radius: 12px;
+    background: light-dark(#eef8f0, var(--night-raised));
+    color: light-dark(#176238, var(--night-brand));
+    font-weight: 700;
 }
 .profile-hero {
     position: relative;
@@ -8659,4 +8746,70 @@ main:has(.courts-page) {
     .game-detail-capacity-track i {
         transition: none;
     }
+}
+
+.gang-pagination,.gang-pagination-links{display:flex;align-items:center;gap:8px}
+.gang-pagination{justify-content:space-between;flex-wrap:wrap;margin-block:24px;color:light-dark(#637568,var(--night-green));font-size:.88rem}
+.gang-pagination-links{flex-wrap:wrap}
+.gang-page-number,.gang-page-control{display:inline-flex;min-width:38px;min-height:38px;align-items:center;justify-content:center;gap:6px;padding:6px 10px;border:1px solid light-dark(#dbe7de,var(--night-line));border-radius:10px;background:light-dark(#fff,var(--night-panel));color:light-dark(#24583a,var(--night-ink));text-decoration:none}
+.gang-pagination a:hover,.gang-pagination [aria-current="page"]{border-color:light-dark(#176b45,var(--night-line));background:light-dark(#eaf6ed,var(--night-raised))}
+.gang-pagination [aria-disabled="true"]{opacity:.5}
+.brand:has(.gang-mark){gap:.55rem}
+table tbody tr:nth-child(odd){background:light-dark(#edf4ef,var(--night-panel))}
+table tbody tr:nth-child(even){background:light-dark(#fff,var(--night-raised))}
+
+/* Shared landing and booking controls */
+.header-actions .header-icon-button { width: 40px; min-width: 40px; padding: 0.45rem; }
+.header-icon-button svg { width: 19px; height: 19px; }
+.desktop-nav .nav-courts-button {
+    border-color: transparent;
+    background: transparent;
+    color: light-dark(#435249, var(--night-green));
+    box-shadow: none;
+}
+.desktop-nav a[aria-current="page"] {
+    border-color: #176b45;
+    background: #176b45;
+    color: #fff;
+    box-shadow: 0 5px 12px -8px #123b2a99;
+}
+.desktop-nav a:hover:not([aria-current="page"]) {
+    border-color: light-dark(#e7ebe7, var(--night-line));
+    background: light-dark(#f6f8f6, var(--night-panel));
+    color: light-dark(#176b45, var(--night-green));
+    box-shadow: none;
+}
+.site-footer-cta > .site-footer-owner-login {
+    display: inline-flex !important;
+    width: fit-content;
+    padding: 0.2rem 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #d4e1d7;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.site-footer-cta > .site-footer-owner-login:hover { background: transparent !important; color: #c8f36b; }
+.booking-pass-action.button { width: fit-content; padding-inline: 1rem; color: #fff; text-decoration: none; }
+.booking-pass-action.button:hover { color: #fff; text-decoration: none; }
+.games-filters > button {
+    border-color: #176b45;
+    background: #176b45;
+    color: #fff;
+}
+.games-filters > button:hover { background: #125637; }
+.home-sports-window { direction: inherit; }
+.home-sport-icon-card:hover { transform: translateY(-3px); }
+.courts-filters { grid-template-columns: repeat(3, minmax(0, 1fr)) auto auto; }
+@media (max-width: 800px) {
+    .home-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .home-search button { grid-column: 1 / -1; }
+}
+@media (max-width: 580px) {
+    .home-sports-slider { gap: 0.4rem; }
+    .home-sports-slider-arrow { width: 34px; height: 34px; }
+    .home-sport-icon-card { flex-basis: 132px; min-height: 140px; }
+    .courts-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

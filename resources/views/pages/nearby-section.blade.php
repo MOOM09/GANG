@@ -16,10 +16,11 @@ if ($searchArea !== '') {
 $courtsQuery->where('address', 'like', '%' . $searchArea . '%');
 }
 
-$courts = $courtsQuery->orderBy('name')->get();
+$mapCourtsQuery = clone $courtsQuery;
+$courts = $courtsQuery->orderBy('name')->paginate(10)->withQueryString();
 
 // Read coordinates only when both are valid. Never turn missing coordinates into Amman.
-$mapCourts = $courts->filter(function ($court) {
+$mapCourts = $mapCourtsQuery->orderBy('name')->get()->filter(function ($court) {
 return $court->latitude !== null
 && $court->longitude !== null
 && is_numeric($court->latitude)
@@ -36,6 +37,7 @@ return $court->latitude !== null
         'lat' => (float) $court->latitude,
         'lng' => (float) $court->longitude,
         'price' => number_format((float) $court->weekday_price, 2),
+        'image' => $court->thumbnailUrl(),
         'url' => route('courtbook.court', $court->id),
         ])->values();
         @endphp
@@ -328,6 +330,9 @@ return $court->latitude !== null
                 background: light-dark(#eaf1e7, var(--night-raised));
             }
 
+            .cb-nearby .cb-map-wrap.is-picking { cursor: crosshair; }
+            .cb-nearby .cb-map-wrap.is-picking #cb-nearby-map { cursor: crosshair; }
+
             .cb-nearby #cb-nearby-map {
                 height: 100%;
                 width: 100%;
@@ -480,9 +485,9 @@ return $court->latitude !== null
             <div class="cb-nearby-toolbar">
                 <div>
                     <h2 class="cb-nearby-heading">{{ __('Courts close to you') }}</h2>
-                    <p class="cb-nearby-subtitle">{{ __('Pick a court card or a map pin to see its details.') }}</p>
+                    <p class="cb-nearby-subtitle">{{ __('Click the map to place a pin and find courts nearby.') }}</p>
                 </div>
-                <span class="cb-nearby-pill">📍 {{ __('Available courts') }} <strong>{{ $courts->count() }}</strong></span>
+                <span class="cb-nearby-pill">📍 {{ __('Available courts') }} <strong>{{ $courts->total() }}</strong></span>
             </div>
 
             <form class="cb-nearby-filters" action="{{ route('courtbook.nearby') }}" method="GET">
@@ -508,7 +513,7 @@ return $court->latitude !== null
                     <select id="distance-filter" class="form-control" aria-label="{{ __('Filter by distance') }}">
                         <option value="all">{{ __('All distances') }}</option>
                         <option value="5">{{ __('Within 5 km') }}</option>
-                        <option value="10">{{ __('Within 10 km') }}</option>
+                        <option value="10" selected>{{ __('Within 10 km') }}</option>
                         <option value="20">{{ __('Within 20 km') }}</option>
                     </select>
                 </label>
@@ -523,7 +528,7 @@ return $court->latitude !== null
                 <aside class="cb-nearby-list" aria-label="{{ __('Nearby court list') }}">
                     <div class="cb-nearby-list-head">
                         <h3 class="cb-nearby-list-title">{{ __('Available courts') }}</h3>
-                        <span class="cb-nearby-count">{{ $courts->count() }} {{ __('results') }}</span>
+                        <span class="cb-nearby-count">{{ $courts->total() }} {{ __('results') }}</span>
                     </div>
                     <div class="cb-nearby-cards" id="cb-court-list">
                         @forelse ($courts as $court)
@@ -544,7 +549,7 @@ $fallbackUrl = asset('courtbook-assets/images/hero-football.png');
                                         <p class="cb-court-address">📍 {{ $court->address }}</p>
                                         <div class="cb-court-meta">
                                             <span class="cb-court-price">{{ number_format((float) $court->weekday_price, 2) }} {{ __('JOD') }} <small>/ {{ __('hour') }}</small></span>
-                                            <a class="cb-court-link" href="{{ route('courtbook.court', $court->id) }}">{{ __('Explore court') }} ↗</a>
+                                            <a class="cb-court-link" href="{{ route('courtbook.court', $court->id) }}">{{ __('Explore court') }} {{ app()->isLocale('ar') ? '↖' : '↗' }}</a>
                                         </div>
                                         @if ($hasLocation)
                                         <p class="cb-court-distance" data-distance-for="{{ $court->id }}">{{ __('Tap to show on map') }}</p>
@@ -557,6 +562,9 @@ $fallbackUrl = asset('courtbook-assets/images/hero-football.png');
                                 <p class="cb-nearby-empty">{{ __('No nearby courts match your search. Try another sport or area.') }}</p>
                                 @endforelse
                     </div>
+                    @if ($courts->hasPages())
+                        <div class="courts-pagination" id="cb-court-pagination">{{ $courts->links('components.gang-pagination') }}</div>
+                    @endif
                 </aside>
 
                 {{-- RIGHT: interactive map --}}
@@ -582,6 +590,9 @@ $fallbackUrl = asset('courtbook-assets/images/hero-football.png');
                 data-location-shown="{{ __('Your location is on the map. Distances are approximate.') }}"
                 data-distance-approx="{{ __('About :distance km away') }}"
                 data-location-failed="{{ __('We could not get your location. You can still browse courts and pick one from the map.') }}"
+                data-map-pin-popup="{{ __('Your selected location') }}"
+                data-map-pin-result="{{ __('Showing :count courts within :distance km, nearest first.') }}"
+                data-map-pin-empty="{{ __('No courts with a saved location were found within this distance. Try a larger radius or another spot.') }}"
                 data-view-court-details="{{ __('Explore court') }}"
                 data-hour="{{ __('hour') }}"></span>
         </section>
@@ -627,8 +638,10 @@ $fallbackUrl = asset('courtbook-assets/images/hero-football.png');
                 const markers = new Map();
                 const cards = new Map();
                 let meMarker = null;
+                let pinMarker = null;
+                let selectedPoint = null;
 
-                document.querySelectorAll('.cb-court-card').forEach(card => {
+                function registerCard(card) {
                     cards.set(String(card.dataset.courtId), card);
                     card.addEventListener('click', event => {
                         if (event.target.closest('a')) return;
@@ -640,7 +653,87 @@ $fallbackUrl = asset('courtbook-assets/images/hero-football.png');
                             focusCourt(card.dataset.courtId);
                         }
                     });
-                });
+                }
+
+                document.querySelectorAll('.cb-court-card').forEach(card => registerCard(card));
+
+                function createCourtCard(court) {
+                    const card = document.createElement('article');
+                    card.className = 'cb-court-card';
+                    card.dataset.courtId = String(court.id);
+                    card.dataset.hasLocation = '1';
+                    card.tabIndex = 0;
+                    card.setAttribute('aria-label', court.name);
+
+                    const image = document.createElement('img');
+                    image.className = 'cb-court-thumb';
+                    image.src = court.image || '';
+                    image.alt = court.name;
+                    image.loading = 'lazy';
+                    card.append(image);
+
+                    const content = document.createElement('div');
+                    content.className = 'cb-court-content';
+                    const sport = document.createElement('span');
+                    sport.className = 'cb-court-sport';
+                    sport.textContent = court.sport;
+                    const title = document.createElement('h3');
+                    title.className = 'cb-court-name';
+                    title.textContent = court.name;
+                    const address = document.createElement('p');
+                    address.className = 'cb-court-address';
+                    address.textContent = `📍 ${court.address || ''}`;
+                    const meta = document.createElement('div');
+                    meta.className = 'cb-court-meta';
+                    const price = document.createElement('span');
+                    price.className = 'cb-court-price';
+                    price.textContent = `${court.price} JOD / ${copy.hour}`;
+                    const link = document.createElement('a');
+                    link.className = 'cb-court-link';
+                    link.href = court.url;
+                    link.textContent = `${copy.viewCourtDetails} ${document.documentElement.dir === 'rtl' ? '↖' : '↗'}`;
+                    meta.append(price, link);
+                    const distance = document.createElement('p');
+                    distance.className = 'cb-court-distance';
+                    distance.dataset.distanceFor = String(court.id);
+                    content.append(sport, title, address, meta, distance);
+                    card.append(content);
+                    registerCard(card);
+                    return card;
+                }
+
+                function showCourtsAround(lat, lng) {
+                    const radius = distanceFilter.value === 'all' ? Infinity : Number(distanceFilter.value);
+                    const nearby = courts.map(court => ({
+                        court,
+                        km: getDistance(lat, lng, court.lat, court.lng)
+                    })).filter(item => item.km <= radius).sort((a, b) => a.km - b.km);
+                    const list = document.getElementById('cb-court-list');
+                    list.replaceChildren();
+
+                    if (!nearby.length) {
+                        const empty = document.createElement('p');
+                        empty.className = 'cb-nearby-empty';
+                        empty.textContent = copy.mapPinEmpty;
+                        list.append(empty);
+                    } else {
+                        nearby.forEach(({ court, km }) => {
+                            const card = cards.get(String(court.id)) || createCourtCard(court);
+                            card.classList.remove('is-selected');
+                            const distance = card.querySelector(`[data-distance-for="${court.id}"]`)
+                                || card.querySelector('.cb-court-distance');
+                            if (distance) {
+                                distance.dataset.distanceFor = String(court.id);
+                                distance.textContent = copy.distanceApprox.replace(':distance', km.toFixed(1));
+                            }
+                            list.append(card);
+                        });
+                    }
+
+                    const pagination = document.getElementById('cb-court-pagination');
+                    if (pagination) pagination.hidden = true;
+                    status.textContent = copy.mapPinResult.replace(':count', nearby.length).replace(':distance', Number.isFinite(radius) ? radius : '∞');
+                }
 
                 function selectCard(id) {
                     cards.forEach(card => card.classList.toggle('is-selected', String(card.dataset.courtId) === String(id)));
@@ -669,10 +762,7 @@ $fallbackUrl = asset('courtbook-assets/images/hero-football.png');
                 const distanceFilter = document.getElementById('distance-filter');
 
                 distanceFilter.addEventListener('change', function() {
-                    const selectedDistance = this.value;
-
-                    // Filter courts based on their calculated distance.
-                    // Update both court cards and map markers.
+                    if (selectedPoint) showCourtsAround(selectedPoint.lat, selectedPoint.lng);
                 });
 
                 function focusCourt(id) {
@@ -702,7 +792,7 @@ $fallbackUrl = asset('courtbook-assets/images/hero-football.png');
                     const link = document.createElement('a');
                     link.className = 'cb-popup-link';
                     link.href = court.url;
-                    link.textContent = `${copy.viewCourtDetails} →`;
+                    link.textContent = `${copy.viewCourtDetails} ${document.documentElement.dir === 'rtl' ? '←' : '→'}`;
                     popup.append(title, description, address, link);
                     marker.bindPopup(popup);
                     marker.on('click', () => selectCard(court.id));
@@ -718,6 +808,18 @@ $fallbackUrl = asset('courtbook-assets/images/hero-football.png');
                 } else {
                     status.textContent = copy.noCourtsOnMap;
                 }
+
+                map.on('click', event => {
+                    selectedPoint = { lat: event.latlng.lat, lng: event.latlng.lng };
+                    if (meMarker) {
+                        map.removeLayer(meMarker);
+                        meMarker = null;
+                    }
+                    if (pinMarker) map.removeLayer(pinMarker);
+                    pinMarker = L.marker([selectedPoint.lat, selectedPoint.lng]).addTo(map)
+                        .bindPopup(copy.mapPinPopup).openPopup();
+                    showCourtsAround(selectedPoint.lat, selectedPoint.lng);
+                });
 
                 // A newly opened page or flex/grid resize can change the map dimensions.
                 setTimeout(() => map.invalidateSize(true), 250);
@@ -745,29 +847,12 @@ $fallbackUrl = asset('courtbook-assets/images/hero-football.png');
                         }).addTo(map).bindPopup(copy.approxLocation);
                         map.setView([lat, lng], 13);
                         status.textContent = copy.locationShown;
-
-                        const toRadians = d => d * Math.PI / 180;
-
-                        function distanceKm(aLat, aLng, bLat, bLng) {
-                            const deltaLat = toRadians(bLat - aLat);
-                            const deltaLng = toRadians(bLng - aLng);
-                            const a = Math.sin(deltaLat / 2) ** 2 +
-                                Math.cos(toRadians(aLat)) * Math.cos(toRadians(bLat)) * Math.sin(deltaLng / 2) ** 2;
-                            return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+                        selectedPoint = { lat, lng };
+                        if (pinMarker) {
+                            map.removeLayer(pinMarker);
+                            pinMarker = null;
                         }
-                        const distances = courts.map(court => ({
-                            id: String(court.id),
-                            km: distanceKm(lat, lng, court.lat, court.lng)
-                        })).sort((a, b) => a.km - b.km);
-                        distances.forEach(item => {
-                            const el = document.querySelector(`[data-distance-for="${item.id}"]`);
-                            if (el) el.textContent = copy.distanceApprox.replace(':distance', item.km.toFixed(1));
-                        });
-                        const list = document.getElementById('cb-court-list');
-                        distances.forEach(item => {
-                            const card = cards.get(item.id);
-                            if (card) list.appendChild(card);
-                        });
+                        showCourtsAround(lat, lng);
                     }, () => {
                         locationButton.disabled = false;
                         status.textContent = copy.locationFailed;

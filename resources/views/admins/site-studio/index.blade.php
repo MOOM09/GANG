@@ -574,7 +574,7 @@
                 <x-dashboard-status :state="$website->is_published ? 'active' : 'draft'"
                     :label="$website->is_published ? 'Published' : 'Draft'" />
                 <x-dashboard-status :state="$website->is_active ? 'active' : 'inactive'"
-                    :label="$website->is_active ? 'Active' : 'Disabled by an administrator'" />
+                    :label="$website->is_active ? 'Active' : 'Disabled by an Admin'" />
 
                 <p class="studio-hint">
                     @if ($website->trial_ends_at)
@@ -875,7 +875,7 @@
                     <h3>{{ __('Subscription policy') }}</h3>
 
                     <p class="studio-hint">
-                        {{ __('The six-month free trial starts when you first publish. After that, the website costs 5 JOD per month. An administrator renews it after confirming payment. Online payment is currently unavailable.') }}
+                        {{ __('The six-month free trial starts when you first publish. After that, the website costs 5 JOD per month. An Admin renews it after confirming payment. Online payment is currently unavailable.') }}
                     </p>
                 </section>
             </div>

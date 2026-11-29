@@ -15,6 +15,12 @@ class GoogleAuthController extends Controller
     // Redirect player to Google
     public function redirect(): RedirectResponse
     {
+        if (! config('services.google.client_id') || ! config('services.google.client_secret') || ! config('services.google.redirect')) {
+            return redirect()->route('login')->withErrors([
+                'google' => 'Google sign-in is not configured. Add GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI to the application environment.',
+            ]);
+        }
+
         return Socialite::driver('google')->redirect();
     }
 

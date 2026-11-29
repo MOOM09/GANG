@@ -23,9 +23,7 @@ class SubscriptionController extends Controller
         $adminId = auth('admin')->id();
         $search = DashboardList::search($request);
         $statuses = ['pending' => 'Pending payment', ...DashboardList::labels(['active', 'expired', 'cancelled'])];
-        $scheduleOptions = ['fixed' => 'Fixed schedule', 'flexible' => 'Flexible'];
         $status = DashboardList::choice($request, 'status', array_keys($statuses));
-        $schedule = DashboardList::choice($request, 'schedule', array_keys($scheduleOptions));
         $courtId = DashboardList::id($request, 'court_id');
         $courtOptions = Court::where('admin_id', $adminId)->orderBy('name')->pluck('name', 'id');
 
@@ -47,11 +45,10 @@ class SubscriptionController extends Controller
                     ->orWhereHas('court', fn ($court) => $court->where('name', 'like', $search));
             }))
             ->when($status, fn ($query) => $query->where('status', $status))
-            ->when($schedule, fn ($query) => $query->where('is_fixed_schedule', $schedule === 'fixed'))
             ->when($courtId, fn ($query) => $query->where('court_id', $courtId))
             ->latest('id')->paginate(DashboardList::PER_PAGE)->withQueryString();
 
-        return view('admins.subscriptions.index', compact('subscriptions', 'subscriptionStats', 'statuses', 'scheduleOptions', 'courtOptions'));
+        return view('admins.subscriptions.index', compact('subscriptions', 'subscriptionStats', 'statuses', 'courtOptions'));
     }
 
 
@@ -172,6 +169,7 @@ public function edit($id)
 {
     $subscription = Subscription::where('admin_id', auth('admin')->id())
         ->findOrFail($id);
+    abort_unless($this->ownerCanEdit($subscription), 403, __('This subscription can no longer be edited.'));
     $courts = Court::where('admin_id', auth('admin')->id())
         ->orderBy('name')
         ->get();
@@ -183,6 +181,7 @@ public function update(Request $request, $id)
 {
     $subscription = Subscription::where('admin_id', auth('admin')->id())
         ->findOrFail($id);
+    abort_unless($this->ownerCanEdit($subscription), 403, __('This subscription can no longer be edited.'));
 
     $validated = $request->validate([
         'court_id' => [
@@ -216,22 +215,9 @@ public function update(Request $request, $id)
         ->with('success', __('Subscription updated successfully.'));
 }
 
-public function destroy($id)
+private function ownerCanEdit(Subscription $subscription): bool
 {
-    $subscription = Subscription::where('admin_id', auth('admin')->id())
-        ->findOrFail($id);
-
-    if ($subscription->bookings()->exists() || $subscription->payment()->exists()) {
-        return redirect()
-            ->route('admin.subscriptions.index')
-            ->with('error', __('Cannot delete a subscription linked to bookings or payments.'));
-    }
-
-    $subscription->delete();
-
-    return redirect()
-        ->route('admin.subscriptions.index')
-        ->with('success', __('Subscription deleted successfully.'));
+    return $subscription->status === 'pending' && $subscription->paid_at === null;
 }
 
 }

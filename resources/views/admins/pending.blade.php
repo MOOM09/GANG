@@ -124,8 +124,8 @@
 <body>
     <header class="application-header">
         <a href="{{ route('courtbook.home') }}" class="application-brand">
-            <img src="{{ asset('courtbook-assets/images/gang-logo.png') }}" alt="{{ __('Gang logo') }}">
-<span class="application-brand-copy"><strong>Gang</strong><small>{{ __('Our sports community') }}</small></span>
+            <x-gang-mark />
+<span class="application-brand-copy"><strong>GANG</strong><small>{{ __('Our sports community') }}</small></span>
         </a>
         <div class="application-header-actions">
             <bdi class="application-header-user">{{ $admin->name }}</bdi>
@@ -376,7 +376,7 @@
                         </ul>
                     </section>
                     <section class="application-side-card">
-<h3 class="application-side-title"><i aria-hidden="true">↗</i>{{ __('What’s next?') }}</h3>
+<h3 class="application-side-title"><i aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</i>{{ __('What’s next?') }}</h3>
 <p>{{ __('Our team reviews your facility details. After approval, you can add your courts and open them to players.') }}</p>
                     </section>
                     <div class="application-contact-card">

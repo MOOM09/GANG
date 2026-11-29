@@ -59,7 +59,7 @@
                     </span>
                     <span class="overview-stat-label">{{ $stat['label'] }}</span>
                     <strong data-count="{{ $stat['value'] }}">{{ number_format($stat['value']) }}</strong>
-                    <span class="overview-stat-foot">{{ __('Current total') }} <i aria-hidden="true">↗</i></span>
+                    <span class="overview-stat-foot">{{ __('Current total') }} <i aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</i></span>
                 </article>
             @endforeach
         </section>
@@ -94,12 +94,12 @@
                 </div>
                 <p>{{ __('Applications waiting for review.') }}</p>
                 <a class="overview-action-link" href="{{ route('super_admin.applications.index') }}">
-                    {{ __('Review applications') }} <span aria-hidden="true">→</span>
+                    {{ __('Review applications') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span>
                 </a>
                 <div class="overview-action-divider"></div>
-                <a class="overview-quick-link" href="{{ route('super_admin.courts.index') }}"><span class="overview-quick-icon">⌂</span><span><strong>{{ __('Manage courts') }}</strong><small>{{ __('Review facilities and listings') }}</small></span><b aria-hidden="true">↗</b></a>
-                <a class="overview-quick-link" href="{{ route('super_admin.users.index') }}"><span class="overview-quick-icon overview-quick-icon-blue">♙</span><span><strong>{{ __('Manage players') }}</strong><small>{{ __('View player accounts') }}</small></span><b aria-hidden="true">↗</b></a>
-                <a class="overview-quick-link" href="{{ route('super_admin.admins.index') }}"><span class="overview-quick-icon overview-quick-icon-purple">♧</span><span><strong>{{ __('Manage owners') }}</strong><small>{{ __('View court owner accounts') }}</small></span><b aria-hidden="true">↗</b></a>
+                <a class="overview-quick-link" href="{{ route('super_admin.courts.index') }}"><span class="overview-quick-icon">⌂</span><span><strong>{{ __('Manage courts') }}</strong><small>{{ __('Review facilities and listings') }}</small></span><b aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</b></a>
+                <a class="overview-quick-link" href="{{ route('super_admin.users.index') }}"><span class="overview-quick-icon overview-quick-icon-blue">♙</span><span><strong>{{ __('Manage players') }}</strong><small>{{ __('View player accounts') }}</small></span><b aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</b></a>
+                <a class="overview-quick-link" href="{{ route('super_admin.admins.index') }}"><span class="overview-quick-icon overview-quick-icon-purple">♧</span><span><strong>{{ __('Manage owners') }}</strong><small>{{ __('View court owner accounts') }}</small></span><b aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</b></a>
             </aside>
         </div>
 
@@ -107,7 +107,7 @@
             <section class="overview-panel overview-table-panel">
                 <div class="overview-panel-head">
                     <div><span class="overview-section-kicker">{{ __('LATEST ACCOUNTS') }}</span><h3>{{ __('Recent owners') }}</h3></div>
-                    <a class="overview-view-all" href="{{ route('super_admin.admins.index') }}">{{ __('View all') }} <span aria-hidden="true">→</span></a>
+                    <a class="overview-view-all" href="{{ route('super_admin.admins.index') }}">{{ __('View all') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></a>
                 </div>
                 <div class="overview-table-wrap">
                     <table class="overview-table">
@@ -130,7 +130,7 @@
             <section class="overview-panel overview-table-panel">
                 <div class="overview-panel-head">
                     <div><span class="overview-section-kicker">{{ __('FACILITY DIRECTORY') }}</span><h3>{{ __('Recent courts') }}</h3></div>
-                    <a class="overview-view-all" href="{{ route('super_admin.courts.index') }}">{{ __('View all') }} <span aria-hidden="true">→</span></a>
+                    <a class="overview-view-all" href="{{ route('super_admin.courts.index') }}">{{ __('View all') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></a>
                 </div>
                 <div class="overview-table-wrap">
                     <table class="overview-table">

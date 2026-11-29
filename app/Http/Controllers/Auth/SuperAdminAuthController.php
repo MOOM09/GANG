@@ -10,7 +10,7 @@ class SuperAdminAuthController extends Controller
 {
     public function showLogin()
 {
-    return view('auth.super-admin-login');
+    return view('pages.owner-login', ['isPlatformAdminLogin' => true]);
 }
 
     public function login(Request $request)

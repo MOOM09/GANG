@@ -25,7 +25,7 @@ class ReviewController extends Controller
                 $query->where('court_id', $request->court_id);
             })
             ->latest()
-            ->paginate(10);
+            ->paginate(10)->withQueryString();
 
        return view('pages.reviews.index', compact('reviews'));
     }

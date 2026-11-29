@@ -39,6 +39,7 @@ class RegisteredUserController extends Controller
     'regex:/^07[0-9]{8}$/',
     'unique:users,phone',
 ],
+            'gender' => ['nullable', 'in:female,male,prefer_not_to_say'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
@@ -46,6 +47,7 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'phone' => $request->phone,
+            'gender' => $request->input('gender'),
             'password' => Hash::make($request->password),
         ]);
 

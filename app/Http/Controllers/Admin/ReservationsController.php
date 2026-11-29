@@ -21,9 +21,7 @@ class ReservationsController extends Controller
         $adminId = auth('admin')->id();
         $search = DashboardList::search($request);
         $statuses = DashboardList::labels(['pending', 'confirmed', 'cancelled', 'completed']);
-        $types = DashboardList::labels(['individual', 'group', 'subscription']);
         $status = DashboardList::choice($request, 'status', array_keys($statuses));
-        $type = DashboardList::choice($request, 'type', array_keys($types));
         $courtId = DashboardList::id($request, 'court_id');
         $courtOptions = Court::where('admin_id', $adminId)->orderBy('name')->pluck('name', 'id');
 
@@ -41,14 +39,13 @@ class ReservationsController extends Controller
                     ->orWhereHas('court', fn ($court) => $court->where('name', 'like', $search));
             }))
             ->when($status, fn ($query) => $query->where('booking_status', $status))
-            ->when($type, fn ($query) => $query->where('booking_type', $type))
             ->when($courtId, fn ($query) => $query->where('court_id', $courtId));
 
         $reservations = DashboardList::dates($query, $request, 'booking_date')
             ->latest('booking_date')->latest('start_time')->latest('id')
             ->paginate(DashboardList::PER_PAGE)->withQueryString();
 
-        return view('admins.reservations.index', compact('reservationStats', 'reservations', 'statuses', 'types', 'courtOptions'));
+        return view('admins.reservations.index', compact('reservationStats', 'reservations', 'statuses', 'courtOptions'));
     }
 
     /**

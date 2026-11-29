@@ -5,6 +5,9 @@
 
 @section('content')
     <div class="wrap page profile-page">
+        @if (session('status'))
+            <p class="profile-save-status" role="status">{{ __('Your changes have been saved.') }}</p>
+        @endif
         @auth
             @php
                 $user = auth()->user();
@@ -61,6 +64,15 @@
                         </div>
                         <div class="profile-detail-row">
                             <span class="profile-detail-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </span>
+                            <div class="profile-detail-copy">
+                                <dt>{{ __('Gender') }}</dt>
+                                <dd>{{ $user->gender ? __(ucfirst($user->gender)) : __('Prefer not to say') }}</dd>
+                            </div>
+                        </div>
+                        <div class="profile-detail-row">
+                            <span class="profile-detail-icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="m5 7 7 5.5L19 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </span>
                             <div class="profile-detail-copy">
@@ -103,7 +115,7 @@
                             <strong>{{ __('My bookings') }}</strong>
                             <small>{{ __('See your reservations and their status.') }}</small>
                         </span>
-                        <span class="profile-shortcut-arrow" aria-hidden="true">←</span>
+                        <span class="profile-shortcut-arrow" aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span>
                     </a>
 
                     <a class="profile-shortcut-card" href="{{ route('courtbook.my-subscriptions') }}">
@@ -114,7 +126,7 @@
                             <strong>{{ __('My Subscriptions') }}</strong>
                             <small>{{ __('Manage your packages, hours and schedule.') }}</small>
                         </span>
-                        <span class="profile-shortcut-arrow" aria-hidden="true">←</span>
+                        <span class="profile-shortcut-arrow" aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span>
                     </a>
 
                     <a class="profile-discover-card" href="{{ route('courtbook.courts') }}">

@@ -90,7 +90,7 @@
         @if($website->maps_url)
         <section class="location-section" id="location"><div class="wrap"><div class="location-card">
             <div><span class="kicker">{{ __('LOCATION') }}</span><h2>{{ __('Facility location') }}</h2><p>{{ __('Open :name in Google Maps for directions.', ['name' => $website->name]) }}</p></div>
-            <a class="btn" href="{{ $website->maps_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ __('Open :name in Google Maps', ['name' => $website->name]) }}">{{ __('📍 Open in Google Maps ↗') }}</a>
+            <a class="btn" href="{{ $website->maps_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ __('Open :name in Google Maps', ['name' => $website->name]) }}">{{ __('📍 Open in Google Maps') }} {{ app()->isLocale('ar') ? '↖' : '↗' }}</a>
         </div></div></section>
         @endif
     </main>

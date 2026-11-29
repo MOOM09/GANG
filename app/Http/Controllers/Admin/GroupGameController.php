@@ -26,6 +26,7 @@ class GroupGameController extends Controller
         $status = DashboardList::choice($request, 'status', array_keys($statuses));
         $courtId = DashboardList::id($request, 'court_id');
         $courtOptions = Court::where('admin_id', $adminId)->orderBy('name')->pluck('name', 'id');
+        $courts = Court::where('admin_id', $adminId)->where('status', 'approved')->orderBy('name')->get();
 
         $ownerGames = GroupGame::where('admin_id', $adminId);
         $gameStats = (clone $ownerGames)->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
@@ -37,20 +38,7 @@ class GroupGameController extends Controller
         $games = DashboardList::dates($query, $request, 'game_date')
             ->latest('id')->paginate(DashboardList::PER_PAGE)->withQueryString();
 
-        return view('admins.group-games.index', compact('games', 'gameStats', 'statuses', 'courtOptions'));
-    }
-
-    /**
-     * Show create form.
-     */
-    public function create()
-    {
-        $courts = Court::where('admin_id', auth('admin')->id())
-            ->where('status', 'approved')
-            ->latest()
-            ->get();
-
-        return view('admins.group-games.create', compact('courts'));
+        return view('admins.group-games.index', compact('games', 'gameStats', 'statuses', 'courtOptions', 'courts'));
     }
 
     /**
@@ -66,6 +54,7 @@ class GroupGameController extends Controller
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i|after:start_time',
             'max_players' => 'required|integer|min:2|max:100',
+            'gender_restriction' => 'required|in:all,female',
         ]);
 
         DB::transaction(function () use ($validated, $pricing) {
@@ -101,6 +90,7 @@ class GroupGameController extends Controller
                 'start_time' => $validated['start_time'],
                 'end_time' => $validated['end_time'],
                 'max_players' => $validated['max_players'],
+                'gender_restriction' => $validated['gender_restriction'],
                 'player_price' => $playerPrice,
                 'status' => 'open',
             ]);
@@ -158,6 +148,7 @@ class GroupGameController extends Controller
             'start_time' => 'required|date_format:H:i',
             'end_time' => 'required|date_format:H:i|after:start_time',
             'max_players' => 'required|integer|min:2|max:100',
+            'gender_restriction' => 'required|in:all,female',
         ]);
 
         DB::transaction(function () use ($game, $validated, $pricing) {
@@ -180,6 +171,7 @@ class GroupGameController extends Controller
                 'start_time' => $validated['start_time'],
                 'end_time' => $validated['end_time'],
                 'max_players' => $validated['max_players'],
+                'gender_restriction' => $validated['gender_restriction'],
                 'player_price' => $playerPrice,
             ]);
             $bookingData = [

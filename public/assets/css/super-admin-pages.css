@@ -494,3 +494,10 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
+
+.dashboard-layout .admin-table tbody tr:nth-child(odd),
+.dashboard-layout .overview-table tbody tr:nth-child(odd){background:light-dark(#EAF2EC,var(--night-panel))}
+.dashboard-layout .admin-table tbody tr:nth-child(even),
+.dashboard-layout .overview-table tbody tr:nth-child(even){background:light-dark(#FCFEFC,var(--night-raised))}
+.dashboard-layout .admin-table tbody tr:hover,
+.dashboard-layout .overview-table tbody tr:hover{background:light-dark(#DDEBE0,var(--night-raised))}

@@ -226,7 +226,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             // Subscriptions Management
             Route::get('/subscriptions/players', [SubscriptionController::class, 'players'])
                 ->name('subscriptions.players');
-            Route::resource('subscriptions', SubscriptionController::class);
+            Route::resource('subscriptions', SubscriptionController::class)->except(['destroy']);
 
             // Preserve Tarifi subscription URL
             Route::get('/subscription', [SubscriptionController::class, 'index'])
@@ -234,7 +234,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             // Group Games Management
             Route::resource('group-games', GroupGameController::class)
-                ->except(['show']);
+                ->except(['show', 'create']);
 
             Route::patch('/group-games/{id}/cancel', [GroupGameController::class, 'cancel'])
                 ->name('group-games.cancel');

@@ -64,7 +64,7 @@
 
 @section('content')
 <div class="wrap page recurring-page">
-    <a href="{{ route('courtbook.courts') }}" class="recurring-back"><span aria-hidden="true">→</span> {{ __('Explore Courts') }}</a>
+    <a href="{{ route('courtbook.courts') }}" class="recurring-back"><span aria-hidden="true">{{ app()->isLocale('ar') ? '→' : '←' }}</span> {{ __('Explore Courts') }}</a>
     <div class="rec-intro">
         <span class="eyebrow">{{ __('Gang subscription') }}</span>
         <h1>{{ __('Set a regular time to play each week') }}</h1>

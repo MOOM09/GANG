@@ -10,7 +10,7 @@
     @endphp
 
     <div class="wrap page booking-create-page">
-        <a class="booking-back-link" href="{{ route('courtbook.bookings') }}"><span aria-hidden="true">←</span> {{ __('My bookings') }}</a>
+        <a class="booking-back-link" href="{{ route('courtbook.bookings') }}"><span aria-hidden="true">{{ app()->isLocale('ar') ? '→' : '←' }}</span> {{ __('My bookings') }}</a>
 
         <header class="booking-create-heading">
             <div>
@@ -58,7 +58,7 @@
                     <div class="booking-form-fields">
                         <div class="booking-field booking-field-wide">
                             <label for="court_id">{{ __('Court') }}</label>
-                            <select id="court_id" name="court_id" required>
+                            <select id="court_id" required @disabled($selectedCourt)>
                                 <option value="">{{ __('Choose a court') }}</option>
                                 @foreach ($courts as $court)
                                     <option value="{{ $court->id }}"
@@ -74,18 +74,10 @@
                                     </option>
                                 @endforeach
                             </select>
+                            <input type="hidden" id="court_id_value" name="court_id" value="{{ $selectedCourt?->id }}" @required($selectedCourt)>
                         </div>
 
-                        <div class="booking-field">
-                            <label for="booking_type">{{ __('Booking type') }}</label>
-                            <select id="booking_type" name="booking_type" required>
-                                @foreach (['individual', 'group', 'subscription'] as $type)
-                                    <option value="{{ $type }}" @selected(old('booking_type', 'individual') === $type)>
-                                        {{ __(ucfirst($type)) }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
+                        <input type="hidden" name="booking_type" value="individual">
 
                         <div class="booking-field">
                             <label for="availability_date">{{ __('Date') }}</label>
@@ -180,6 +172,7 @@
     <script>
         (() => {
             const court = document.getElementById('court_id');
+            const courtValue = document.getElementById('court_id_value');
             const operatingDate = document.getElementById('availability_date');
             const date = document.getElementById('booking_date');
             const start = document.getElementById('start_time');
@@ -441,6 +434,9 @@
                 if (event.target === summaryModal) summaryModal.close();
             });
             court.addEventListener('change', () => {
+                courtValue.value = court.value;
+                courtValue.required = Boolean(court.value);
+                court.disabled = Boolean(court.value);
                 updateLivePreview();
                 loadAvailability();
             });

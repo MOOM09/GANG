@@ -7,13 +7,6 @@
 @section('content')
     <div class="wrap home-page">
         @php
-            $sportImages = [
-                'Badminton' => 'badminton.png',
-                'Basketball' => 'basketball.png',
-                'Football' => 'football-indoor.png',
-                'Padel' => 'padel.png',
-                'Tennis' => 'tennis.png',
-            ];
             $sportIcons = [
                 'Badminton' => '🏸',
                 'Basketball' => '🏀',
@@ -29,8 +22,8 @@
                 <h1 id="home-hero-title">{{ __('Find your game.') }}<br><span>{{ __('Feel the game.') }}</span></h1>
                 <p>{{ __('Pick your game, find a court or join a match nearby.') }}</p>
                 <div class="home-hero-actions">
-                    <a class="button" href="{{ route('courtbook.courts') }}">{{ __('Book a court') }} <span aria-hidden="true">↗</span></a>
-                    <a class="home-join-link" href="{{ route('games.index') }}">{{ __('Find your people') }} <span aria-hidden="true">→</span></a>
+                    <a class="button" href="{{ route('courtbook.courts') }}">{{ __('Book a court') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</span></a>
+                    <a class="home-join-link" href="{{ route('games.index') }}">{{ __('Find your people') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></a>
                 </div>
                 <div class="home-hero-caption">
                     <span class="home-avatar-stack" aria-hidden="true"><i>⚽</i><i>🏀</i><i>🎾</i></span>
@@ -54,6 +47,7 @@
         </section>
 
         <form class="search home-search" action="{{ route('courtbook.courts') }}" method="get">
+            <input type="search" name="search" placeholder="{{ __('Search court name') }}" aria-label="{{ __('Search court name') }}">
             <select name="sport_id" aria-label="{{ __('Sport') }}">
                 <option value="">{{ __('All sports') }}</option>
                 @foreach ($sports as $sport)
@@ -65,23 +59,6 @@
             </select>
             <button type="submit">{{ __('Search courts') }}</button>
         </form>
-        <aside class="home-sport-ribbon" aria-label="{{ __('Sports on your schedule') }}">
-            <span class="home-ribbon-label">{{ __('Your next move') }} <i aria-hidden="true">✦</i></span>
-            <div class="home-ribbon-window">
-                <div class="home-ribbon-track">
-                    @foreach ([false, true] as $copy)
-                        <span class="home-ribbon-group" @if ($copy) aria-hidden="true" @endif>
-                            @forelse ($sports as $sport)
-                                <span class="home-ribbon-sport"><i>{{ $sportIcons[$sport->name] ?? '🏆' }}</i>{{ __($sport->name) }}</span>
-                                <b aria-hidden="true">✳</b>
-                            @empty
-                                <span class="home-ribbon-sport">{{ __('The next game starts here') }}</span>
-                            @endforelse
-                        </span>
-                    @endforeach
-                </div>
-            </div>
-        </aside>
         <section class="section home-sports-section" aria-labelledby="sports-title">
             <div class="home-section-heading">
                 <div>
@@ -89,24 +66,28 @@
                     <h2 id="sports-title">{{ __('What are you in the mood to play?') }}</h2>
                     <p>{{ __('Padel, football, basketball or a quick rally — pick what feels right today.') }}</p>
                 </div>
-                <a href="{{ route('courtbook.courts') }}">{{ __('All courts') }} <span aria-hidden="true">→</span></a>
+                <a href="{{ route('courtbook.courts') }}">{{ __('All courts') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></a>
             </div>
-            <div class="grid sports home-sports-grid">
+            <div class="home-sports-slider" data-sports-slider>
+                <button type="button" class="home-sports-slider-arrow" data-sports-prev aria-label="{{ __('Previous sports') }}">{{ app()->isLocale('ar') ? '→' : '←' }}</button>
+                <div class="home-sports-window" data-sports-window>
+                    <div class="grid sports home-sports-grid">
                 @forelse ($sports as $sport)
-                    <a class="sport home-sport-card" href="{{ route('courtbook.courts', ['sport_id' => $sport->id]) }}">
-                        <img src="{{ asset('courtbook-assets/images/' . ($sportImages[$sport->name] ?? 'hero-football.png')) }}"
-                            alt="" loading="lazy">
+                    <a class="sport home-sport-card home-sport-icon-card" href="{{ route('courtbook.courts', ['sport_id' => $sport->id]) }}">
                         <span class="home-sport-card-icon" aria-hidden="true">{{ $sportIcons[$sport->name] ?? '🏆' }}</span>
                         <span class="home-sport-card-copy">
                             <strong>{{ __($sport->name) }}</strong>
                             <small>{{ $sport->courts_count }} {{ __('courts') }}</small>
                         </span>
-                        <span class="home-sport-card-arrow" aria-hidden="true">↗</span>
+                        <span class="home-sport-card-arrow" aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</span>
                     </a>
 
                 @empty
                     <p class="muted">{{ __('No sports are available yet.') }}</p>
                 @endforelse
+                    </div>
+                </div>
+                <button type="button" class="home-sports-slider-arrow" data-sports-next aria-label="{{ __('Next sports') }}">{{ app()->isLocale('ar') ? '←' : '→' }}</button>
             </div>
         </section>
 
@@ -117,7 +98,7 @@
                     <h2 id="popular-courts-title">{{ __('Find your kind of court') }}</h2>
                     <p>{{ __('Check the location, price and rating, then book the court that works for you.') }}</p>
                 </div>
-                <a href="{{ route('courtbook.courts') }}">{{ __('View all courts') }} <span aria-hidden="true">→</span></a>
+                <a href="{{ route('courtbook.courts') }}">{{ __('View all courts') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></a>
             </div>
 
             <div class="grid home-courts-grid">
@@ -126,7 +107,7 @@
                         <a class="card-photo home-court-photo" href="{{ route('courtbook.court', $court->id) }}">
                             <img src="{{ $court->thumbnailUrl() }}" alt="{{ $court->name }}" loading="lazy">
                             <span class="home-court-sport">{{ $court->sports?->name ?? __('Court') }}</span>
-                            <span class="home-court-open" aria-hidden="true">↗</span>
+                            <span class="home-court-open" aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</span>
                         </a>
                         <div class="card-body home-court-body">
                             <h3 class="home-court-name">
@@ -148,7 +129,7 @@
                                     @endif
                                 </span>
                             </div>
-                            <a class="home-court-link" href="{{ route('courtbook.court', $court->id) }}">{{ __('Explore court') }} <span aria-hidden="true">→</span></a>
+                            <a class="home-court-link" href="{{ route('courtbook.court', $court->id) }}">{{ __('Explore court') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></a>
                         </div>
                     </article>
                 @empty
@@ -192,14 +173,14 @@
                         </div>
                         <div class="home-game-footer">
                             <span><strong>{{ $game->players_count }}</strong> / {{ $game->max_players }} {{ __('players') }}</span>
-                            <a href="{{ route('courtbook.game', $game->id) }}">{{ __('Join game') }} <span aria-hidden="true">↗</span></a>
+                            <a href="{{ route('courtbook.game', $game->id) }}">{{ __('Join game') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</span></a>
                         </div>
                     </article>
                 @empty
                     <div class="home-games-empty">
                         <span aria-hidden="true">🏸</span>
                         <p>{{ __('No upcoming games yet. Explore the courts and check back for new matches.') }}</p>
-                        <a href="{{ route('games.index') }}">{{ __('Browse games') }} <span aria-hidden="true">→</span></a>
+                        <a href="{{ route('games.index') }}">{{ __('Browse games') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></a>
                     </div>
                 @endforelse
             </div>
@@ -208,4 +189,19 @@
         @include('pages.how-it-works')
 
     </div>
+    <script>
+        (() => {
+            const slider = document.querySelector('[data-sports-slider]');
+            const windowEl = slider?.querySelector('[data-sports-window]');
+            const cards = [...(windowEl?.querySelectorAll('.home-sport-card') || [])];
+            if (!slider || !windowEl || !cards.length) return;
+            let index = 0;
+            const go = (step) => {
+                index = (index + step + cards.length) % cards.length;
+                cards[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+            };
+            slider.querySelector('[data-sports-prev]')?.addEventListener('click', () => go(-1));
+            slider.querySelector('[data-sports-next]')?.addEventListener('click', () => go(1));
+        })();
+    </script>
 @endsection

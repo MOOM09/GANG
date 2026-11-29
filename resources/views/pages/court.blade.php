@@ -9,7 +9,7 @@
     $publicReviews = $court->reviews()
         ->with('user')
         ->latest()
-        ->get();
+        ->paginate(10)->withQueryString();
 @endphp
 
 @section('title', $court->name)
@@ -27,7 +27,7 @@
 @section('content')
     <div class="wrap page court-detail-page">
         <a class="court-back-link" href="{{ route('courtbook.courts') }}">
-            ← {{ __('Explore courts') }}
+            {{ app()->isLocale('ar') ? '→' : '←' }} {{ __('Explore courts') }}
         </a>
 
         <header class="court-detail-heading">
@@ -106,6 +106,9 @@
                 @empty
                     <p class="court-no-reviews">{{ __('No reviews yet.') }}</p>
                 @endforelse
+                @if ($publicReviews->hasPages())
+                    <div class="review-pagination">{{ $publicReviews->links('components.gang-pagination') }}</div>
+                @endif
                 </section>
             </section>
 

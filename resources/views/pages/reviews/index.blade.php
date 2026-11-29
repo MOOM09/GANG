@@ -16,7 +16,7 @@
         <div class="review-stars" aria-label="{{ $review->rating }} out of 5 stars">{{ str_repeat('★', (int)$review->rating) }}<span style="color:#d5ded7">{{ str_repeat('☆', max(0, 5 - (int)$review->rating)) }}</span></div>
         <div class="review-court">⌖ {{ $review->court->name ?? __('Unknown Court') }}</div>
         <p class="review-comment">{{ $review->comment ?: __('No comment provided.') }}</p>
-        <div class="review-actions"><a class="review-link" href="{{ route('reviews.show', $review) }}">{{ __('View review') }} →</a>
+        <div class="review-actions"><a class="review-link" href="{{ route('reviews.show', $review) }}">{{ __('View review') }} {{ app()->isLocale('ar') ? '←' : '→' }}</a>
           @auth @if($review->user_id === auth()->id())
             <a class="review-link" href="{{ route('reviews.edit', $review) }}">{{ __('Edit') }}</a>
             <form method="POST" action="{{ route('reviews.destroy', $review) }}" onsubmit="return confirm('Delete this review?')">@csrf @method('DELETE')<button class="review-danger" type="submit">{{ __('Delete') }}</button></form>
@@ -27,6 +27,6 @@
       <div class="review-empty"><div class="review-empty-icon">☆</div><h2>{{ __('No reviews yet') }}</h2><p class="review-muted">{{ __('Be the first to share your court experience.') }}</p></div>
     @endforelse
   </div>
-  <div class="review-pagination">{{ $reviews->links() }}</div>
+  <div class="review-pagination">{{ $reviews->links('components.gang-pagination') }}</div>
 </div>
 @endsection

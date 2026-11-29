@@ -19,7 +19,7 @@ class SubscriptionController extends Controller
         ->where('user_id', $request->user()->id)
         ->with(['admin', 'court', 'bookings' => fn ($q) => $q->orderBy('booking_date')->orderBy('start_time')])
         ->latest('created_at')
-        ->get();
+        ->paginate(10)->withQueryString();
 
     if ($request->expectsJson()) {
         return response()->json($subscriptions);

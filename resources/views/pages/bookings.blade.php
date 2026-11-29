@@ -97,7 +97,7 @@
                                         
 
 @if ($booking->booking_status === 'pending')
-    <a class="booking-pass-action"
+    <a class="button booking-pass-action"
        href="{{ route('courtbook.payments.checkout', [$booking, 'deposit']) }}">
         {{ __('Continue payment') }}
     </a>
@@ -152,7 +152,7 @@
                     </div>
                     @if ($bookings->hasPages())
                         <div class="bookings-pagination">
-                            {{ $bookings->links() }}
+                            {{ $bookings->links('components.gang-pagination') }}
                         </div>
                     @endif
                 </section>
@@ -184,6 +184,9 @@
                             </article>
                         @endforeach
                     </div>
+                    @if ($cancelledBookings->hasPages())
+                        <div class="bookings-pagination">{{ $cancelledBookings->links('components.gang-pagination') }}</div>
+                    @endif
                 </section>
             @endif
         @endauth

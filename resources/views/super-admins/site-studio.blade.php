@@ -59,7 +59,7 @@
 
                     <div class="super-admin-filter-form">
                         <a class="admin-button admin-button-outline" href="{{ route('gang.sites.show', $website->slug) }}"
-                            target="_blank" rel="noopener">{{ __('Open website') }} <span aria-hidden="true">↗</span></a>
+                            target="_blank" rel="noopener">{{ __('Open website') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</span></a>
                         <form action="{{ route('super_admin.site-studio.toggle', $website) }}" method="POST">
                             @csrf
                             @method('PATCH')

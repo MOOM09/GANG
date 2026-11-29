@@ -19,7 +19,6 @@
             placeholder="Customer, email, phone or court"
             :selects="[
             'status' => ['Status', 'All statuses', $statuses],
-            'type' => ['Type', 'All types', $types],
             'court_id' => ['Court', 'All courts', $courtOptions],
         ]"
             :dates="true" />
@@ -36,7 +35,6 @@
                             <th>#</th>
                             <th>{{ __('Court') }}</th>
                             <th>{{ __('Customer') }}</th>
-                            <th>{{ __('Type') }}</th>
                             <th>{{ __('Date') }}</th>
                             <th>{{ __('Time') }}</th>
                             <th>{{ __('Duration') }}</th>
@@ -60,10 +58,6 @@
 
                                 <td>
                                     {{ $reservation->user?->name ?? $reservation->creatorAdmin?->name ?? 'Group game' }}
-                                </td>
-
-                                <td>
-                                    {{ __(ucfirst($reservation->booking_type)) }}
                                 </td>
 
                                 <td>
@@ -145,7 +139,7 @@
                         @empty
 
                             <tr>
-                                <td colspan="11" class="table-empty">
+                                <td colspan="10" class="table-empty">
                                     <div class="empty-state">
                                         <div class="empty-icon">
                                             <i class="fas fa-calendar-times"></i>

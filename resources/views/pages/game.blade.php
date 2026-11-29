@@ -20,7 +20,7 @@
     @endphp
 
     <div class="wrap page courts-page game-detail-page">
-        <a class="game-detail-back" href="{{ route('games.index') }}"><span aria-hidden="true">→</span> {{ __('Find games') }}</a>
+        <a class="game-detail-back" href="{{ route('games.index') }}"><span aria-hidden="true">{{ app()->isLocale('ar') ? '→' : '←' }}</span> {{ __('Find games') }}</a>
 
         @if (session('success'))
             <div class="game-detail-alert game-detail-alert-success" role="status"><span aria-hidden="true">✓</span>{{ session('success') }}</div>
@@ -36,13 +36,16 @@
                     @if ($game->skill_level)
                         <span class="game-detail-level">{{ $skillLabels[$game->skill_level] ?? $game->skill_level }}</span>
                     @endif
+                    @if ($game->gender_restriction === 'female')
+                        <span class="game-detail-level">{{ __('Female players only') }}</span>
+                    @endif
                 </div>
                 <h1>{{ $game->title }}</h1>
                 <p><span aria-hidden="true">⌖</span> {{ $game->court->name }} · {{ $game->court->address }}</p>
             </div>
 
             @if (auth('admin')->check() && (int) $game->admin_id === (int) auth('admin')->id() && $game->joinedPlayers->count() === 0)
-                <a href="{{ route('admin.group-games.edit', $game->id) }}" class="button game-detail-edit">{{ __('Edit Game') }} <span aria-hidden="true">↗</span></a>
+                                <a href="{{ route('admin.group-games.edit', $game->id) }}" class="button game-detail-edit">{{ __('Edit Game') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</span></a>
             @endif
         </header>
 
@@ -57,7 +60,7 @@
 
                     <div class="game-detail-court">
                         <div><span class="game-detail-eyebrow">{{ __('THE COURT') }}</span><strong>{{ $game->court->name }}</strong><span>{{ $game->court->address }}</span></div>
-                        <a class="game-detail-secondary" href="{{ route('courtbook.court', $game->court->id) }}">{{ __('View court') }} <span aria-hidden="true">↗</span></a>
+                        <a class="game-detail-secondary" href="{{ route('courtbook.court', $game->court->id) }}">{{ __('View court') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</span></a>
                     </div>
 
                     <div class="game-detail-price-row">
@@ -84,11 +87,11 @@
                                     <p class="game-detail-inline-note">{{ __('Your remaining player balance is due now.') }}</p>
                                     <form action="{{ route('games.payment.balance', $game->id) }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="game-detail-primary">{{ __('Pay remaining balance') }} <span aria-hidden="true">←</span></button>
+                                        <button type="submit" class="game-detail-primary">{{ __('Pay remaining balance') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></button>
                                     </form>
                                 @endif
                             @elseif ($participation && $participation->status === 'pending' && $participation->payment_id)
-                                <a class="game-detail-primary" href="{{ route('games.payment.checkout', [$game->id, $participation->payment_id]) }}">{{ __('Continue payment') }} <span aria-hidden="true">←</span></a>
+                                <a class="game-detail-primary" href="{{ route('games.payment.checkout', [$game->id, $participation->payment_id]) }}">{{ __('Continue payment') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></a>
                                 <form action="{{ route('games.payment.cancel', [$game->id, $participation->payment_id]) }}" method="POST">
     @csrf
     <button type="submit" class="game-detail-leave">
@@ -100,13 +103,13 @@
                             @elseif ($game->status === 'open' && $game->reservedPlayers->count() < $game->max_players)
                                 <form action="{{ route('games.join', $game->id) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="game-detail-primary">{{ __('Join Game') }} <span aria-hidden="true">←</span></button>
+                                    <button type="submit" class="game-detail-primary">{{ __('Join Game') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></button>
                                 </form>
                             @else
                                 <p class="game-detail-inline-note">{{ __('This game is currently full.') }}</p>
                             @endif
                         @else
-                            <a class="game-detail-primary" href="{{ route('login') }}">{{ __('Log in') }} {{ __('to join this game.') }} <span aria-hidden="true">←</span></a>
+                            <a class="game-detail-primary" href="{{ route('login') }}">{{ __('Log in') }} {{ __('to join this game.') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></a>
                         @endauth
                     </div>
                 </section>

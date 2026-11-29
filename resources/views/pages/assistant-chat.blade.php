@@ -50,6 +50,7 @@
 
     <section class="gang-ai-main" aria-label="{{ __('Court assistant') }}">
         <header class="gang-ai-head">
+            <x-gang-mark />
             <div>
                 @if ($floatingChat)
                     <h2 id="gang-ai-dialog-title">{{ __('Gang Assistant') }}</h2>

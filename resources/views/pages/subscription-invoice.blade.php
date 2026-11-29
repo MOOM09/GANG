@@ -51,7 +51,7 @@
 
 @section('content')
 <div class="wrap page gang-invoice">
-  <a class="invoice-back" href="{{ route('courtbook.my-subscriptions') }}"><span aria-hidden="true">→</span> {{ __('My subscriptions') }}</a>
+  <a class="invoice-back" href="{{ route('courtbook.my-subscriptions') }}"><span aria-hidden="true">{{ app()->isLocale('ar') ? '→' : '←' }}</span> {{ __('My subscriptions') }}</a>
 
   <header class="invoice-hero">
     <span class="eyebrow">{{ __('Gang subscription') }}</span>
@@ -117,7 +117,7 @@
       <div class="invoice-actions">
         <form method="POST" action="{{ route('subscriptions.stripe.checkout', $subscription) }}">
           @csrf
-          <button type="submit" class="invoice-pay-button">{{ __('Pay for your subscription') }} <span aria-hidden="true">←</span> {{ number_format($afterDiscount, 2) }} {{ __('JOD') }}</button>
+          <button type="submit" class="invoice-pay-button">{{ __('Pay for your subscription') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span> {{ number_format($afterDiscount, 2) }} {{ __('JOD') }}</button>
         </form>
         <p class="invoice-note">{{ __('Your slots are held temporarily until you pay or cancel the request.') }}</p>
       </div>

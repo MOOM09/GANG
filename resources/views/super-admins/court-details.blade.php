@@ -6,7 +6,7 @@
     <x-super-admin.page-header :title="$court->name" description="{{ __('Review court details and manage its listing status.') }}">
         <x-slot:actions>
             <a href="{{ route('super_admin.courts.index') }}" class="admin-button admin-button-outline">
-                <span aria-hidden="true">←</span> {{ __('Back to courts') }}
+                <span aria-hidden="true">{{ app()->isLocale('ar') ? '→' : '←' }}</span> {{ __('Back to courts') }}
             </a>
         </x-slot:actions>
     </x-super-admin.page-header>

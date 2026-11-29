@@ -9,7 +9,7 @@
         {{-- Page Header --}}
         <x-super-admin.page-header title="{{ __('Group Games') }}" description="{{ __('Manage group games and player reservations.') }}">
             <x-slot:actions>
-                <a class="admin-button" href="{{ route('admin.group-games.create') }}">{{ __('+ Create group game') }}</a>
+                <button class="admin-button" type="button" data-open-game-dialog>{{ __('+ Create group game') }}</button>
             </x-slot:actions>
         </x-super-admin.page-header>
 
@@ -42,6 +42,17 @@
             placeholder="Game title or description"
             :selects="['status' => ['Status', 'All statuses', $statuses], 'court_id' => ['Court', 'All courts', $courtOptions]]"
             :dates="true" />
+
+        <dialog class="owner-game-dialog" id="create-group-game-dialog" aria-labelledby="create-group-game-title">
+            <div class="owner-game-dialog-head">
+                <div>
+                    <h2 id="create-group-game-title">{{ __('Create Group Game') }}</h2>
+                    <p>{{ __('Schedule a group game on one of your courts.') }}</p>
+                </div>
+                <button type="button" class="owner-game-dialog-close" aria-label="{{ __('Close') }}" data-close-game-dialog>&times;</button>
+            </div>
+            @include('admins.group-games._create-form')
+        </dialog>
         {{-- Games Table --}}
         <div class="admin-card group-games-table-card">
 
@@ -157,9 +168,9 @@
                                             <p>{{ __('No results match your filters.') }}</p>
                                         @elseif ($gameStats->isEmpty())
                                             <p>{{ __('You haven\'t created any group games yet.') }}</p>
-                                            <a href="{{ route('admin.group-games.create') }}" class="admin-button">
+                                            <button type="button" data-open-game-dialog class="admin-button">
                                                 {{ __('Create Your First Game') }}
-                                            </a>
+                                            </button>
                                         @endif
                                     </div>
                                 </td>
@@ -180,4 +191,14 @@
 
     </div>
 
+    <script>
+        (() => {
+            const dialog = document.getElementById('create-group-game-dialog');
+            if (!dialog) return;
+            document.querySelectorAll('[data-open-game-dialog]').forEach(button => button.addEventListener('click', () => dialog.showModal()));
+            document.querySelectorAll('[data-close-game-dialog]').forEach(button => button.addEventListener('click', () => dialog.close()));
+            dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+            if (@json($errors->any())) dialog.showModal();
+        })();
+    </script>
 @endsection

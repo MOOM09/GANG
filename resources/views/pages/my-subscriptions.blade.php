@@ -62,7 +62,7 @@
                             <span class="bookings-eyebrow"><span></span>{{ __('YOUR COURT TIME') }}</span>
                             <h2 id="my-subscriptions-title">{{ __('Your subscriptions') }}</h2>
                         </div>
-                        <span class="booking-section-count">{{ $subscriptions->count() }} {{ __('subscriptions') }}</span>
+                        <span class="booking-section-count">{{ $subscriptions->total() }} {{ __('subscriptions') }}</span>
                     </div>
 
                     <div class="booking-pass-list">
@@ -116,7 +116,7 @@
                                         <span>{{ __('Subscription total') }} <strong>{{ number_format((float) $subscription->amount, 2) }} {{ __('JOD') }}</strong></span>
                                         <div class="subscription-pass-actions">
                                             @if ($subscription->status === 'pending' && $subscription->paid_at === null)
-                                                <a class="booking-pass-action" href="{{ route('subscriptions.invoice', $subscription) }}">{{ __('Continue payment') }}</a>
+                                                <a class="button booking-pass-action" href="{{ route('subscriptions.invoice', $subscription) }}">{{ __('Continue payment') }}</a>
                                                 <form action="{{ route('subscriptions.destroy', $subscription) }}" method="POST"
                                                     onsubmit="return confirm(@js(__('Cancel this subscription request?')))">
                                                     @csrf
@@ -141,6 +141,9 @@
                             </article>
                         @endforeach
                     </div>
+                    @if ($subscriptions->hasPages())
+                        <div class="bookings-pagination">{{ $subscriptions->links('components.gang-pagination') }}</div>
+                    @endif
                 </section>
             @endif
         @endauth

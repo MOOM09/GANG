@@ -2,6 +2,7 @@
     $sports = \App\Models\Sports::query()->orderBy('name')->get();
     $selectedSport = request('sport_id');
     $searchArea = trim((string) request('area'));
+    $searchName = trim((string) request('search'));
 
     $courtsQuery = \App\Models\Court::query()
         ->with('sports')
@@ -12,14 +13,22 @@
         $courtsQuery->where('sport_id', $selectedSport);
     }
 
+    if ($searchName !== '') {
+        $courtsQuery->where('name', 'like', '%' . $searchName . '%');
+    }
+
     if ($searchArea !== '') {
         $courtsQuery->where('address', 'like', '%' . $searchArea . '%');
     }
 
-    $courts = $courtsQuery->orderBy('name')->paginate(6)->withQueryString();
+    $courts = $courtsQuery->orderBy('name')->paginate(10)->withQueryString();
 @endphp
 
 <form class="row filters courts-filters" action="{{ route('courtbook.courts') }}" method="get">
+    <label class="court-filter-control">
+        <span class="sr-only">{{ __('Search court name') }}</span>
+        <input type="search" name="search" value="{{ $searchName }}" placeholder="{{ __('Search court name') }}" aria-label="{{ __('Search court name') }}">
+    </label>
     <label class="court-filter-control">
         <span class="sr-only">{{ __('Sport') }}</span>
         <select name="sport_id">
@@ -40,7 +49,7 @@
     </label>
 
     <button type="submit">{{ __('Search courts') }}</button>
-    @if ($selectedSport || $searchArea !== '')
+    @if ($selectedSport || $searchArea !== '' || $searchName !== '')
         <a class="courts-clear-filters" href="{{ route('courtbook.courts') }}">{{ __('Clear filters') }}</a>
     @endif
 </form>
@@ -91,6 +100,6 @@
 
 @if ($courts->hasPages())
     <div class="courts-pagination">
-        {{ $courts->links() }}
+        {{ $courts->links('components.gang-pagination') }}
     </div>
 @endif

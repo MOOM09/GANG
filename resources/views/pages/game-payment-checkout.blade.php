@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="wrap page">
-        <a class="muted" href="{{ route('games.show', $game->id) }}">← {{ __('Back to game') }}</a>
+        <a class="muted" href="{{ route('games.show', $game->id) }}">{{ app()->isLocale('ar') ? '→' : '←' }} {{ __('Back to game') }}</a>
 
         <header class="page-heading">
             <span class="eyebrow">{{ __('Secure checkout') }}</span>

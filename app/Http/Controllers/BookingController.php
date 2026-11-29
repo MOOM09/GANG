@@ -62,13 +62,15 @@ public function index(Request $request)
             )
             ->orderBy('booking_date')
             ->orderBy('start_time')
-            ->paginate(5)
+            ->paginate(10)
             ->withQueryString();
 
         $cancelledBookings = (clone $userBookings)
             ->with(['court', 'payments'])
             ->where('booking_status', 'cancelled')
-            ->latest('updated_at')->limit(10)->get();
+            ->latest('updated_at')
+            ->paginate(10, ['*'], 'cancelled_page')
+            ->withQueryString();
     }
 
     return view('pages.bookings', compact(

@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="wrap page visa-checkout-page">
-        <a class="visa-back-link" href="{{ route('courtbook.bookings') }}">← {{ __('Back to my bookings') }}</a>
+        <a class="visa-back-link" href="{{ route('courtbook.bookings') }}">{{ app()->isLocale('ar') ? '→' : '←' }} {{ __('Back to my bookings') }}</a>
 
         <header class="visa-checkout-heading">
             <div>

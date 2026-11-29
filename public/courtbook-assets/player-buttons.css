@@ -15,7 +15,7 @@
 .gang-player :is(
     .button, button[type="submit"], .game-detail-primary, .game-detail-secondary,
     .booking-pass-action, .booking-modal-actions button, .games-create-button,
-    .cb-location-btn, .cb-court-link, .review-submit, .review-link:not(.review-back),
+    .cb-location-btn, .cb-court-link, .review-submit, .review-link:not(.review-back), .gang-logout-leave,
     .site-footer-cta > a, .home-join-link, .gang-ai-court a, .gang-ai-close, .gang-ai-chip, .gang-logout-stay,
     .subscription-cancel-action, .visa-cancel-button, .game-detail-leave
 ) {
@@ -31,8 +31,8 @@
 
 .gang-player :is(
     .outline, .game-detail-secondary, .cb-location-btn, .cb-court-link,
-    .review-link:not(.review-back), .site-footer-owner-login, .home-join-link, .gang-ai-close, .gang-ai-chip,
-    .gang-ai-toolbar button, .gang-logout-stay, .gang-logout-leave
+    .review-link:not(.review-back), .home-join-link, .gang-ai-close, .gang-ai-chip,
+    .gang-ai-toolbar button, .gang-logout-stay
 ) {
     --player-action-fill: var(--player-secondary);
     --player-action-hover: var(--player-secondary-hover);
@@ -40,9 +40,32 @@
     --player-action-line: var(--player-secondary-border);
 }
 
-.gang-player :is(.review-danger, .visa-cancel-button, .subscription-cancel-action, .game-detail-leave, .gang-ai-delete, .profile-settings-delete button[type="submit"]) {
+.gang-player :is(.review-danger, .visa-cancel-button, .subscription-cancel-action, .game-detail-leave, .gang-ai-delete, .gang-logout-leave, .profile-settings-delete button[type="submit"]) {
     --player-action-fill: var(--player-danger);
     --player-action-hover: var(--player-danger-hover);
     --player-action-ink: var(--player-on-danger);
     --player-action-line: var(--player-danger-border);
+}
+
+.gang-player .gang-logout-leave {
+    --player-action-fill: #dc2626;
+    --player-action-hover: #b91c1c;
+    --player-action-ink: #fff;
+    --player-action-line: #b91c1c;
+}
+
+.gang-player .site-footer-cta > .site-footer-owner-login {
+    --player-action-fill: transparent;
+    --player-action-hover: transparent;
+    --player-action-ink: #d4e1d7;
+    --player-action-line: transparent;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    color: #d4e1d7 !important;
+}
+
+.gang-player .site-footer-cta > .site-footer-owner-login:hover {
+    background: transparent !important;
+    color: #c8f36b !important;
 }

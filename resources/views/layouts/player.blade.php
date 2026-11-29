@@ -18,7 +18,7 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('courtbook-assets/icon.svg') }}?v=2">
 
     <link rel="stylesheet"
-        href="{{ asset('courtbook-assets/styles.css') }}">
+        href="{{ asset('courtbook-assets/styles.css') }}?v=20261129d">
 
     @if ($showFloatingChat || request()->routeIs('courtbook.assistant'))
         <link rel="stylesheet" href="{{ asset('courtbook-assets/assistant.css') }}">
@@ -26,7 +26,7 @@
 
     <link rel="stylesheet" href="{{ asset('assets/css/language.css') }}">
     @stack('styles')
-    <link rel="stylesheet" href="{{ asset('courtbook-assets/player-buttons.css') }}">
+    <link rel="stylesheet" href="{{ asset('courtbook-assets/player-buttons.css') }}?v=20261129b">
 </head>
 
 <body class="gang-player">

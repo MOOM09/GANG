@@ -17,12 +17,22 @@ use Stripe\Stripe;
 
 class GroupGameController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $selectedSport = $request->query('sport_id');
+        $searchArea = trim((string) $request->query('area', ''));
+        $searchDate = $request->query('date');
+        $selectedSkill = $request->query('skill_level');
+
         $games = GroupGame::with(['joinedPlayers', 'court.sports'])
             ->withCount('reservedPlayers')
-            ->whereNotIn('status', ['cancelled', 'completed'])
-            ->latest()->paginate(10);
+            ->where('status', 'open')
+            ->whereHas('court')
+            ->when($selectedSport, fn ($query) => $query->whereHas('court', fn ($court) => $court->where('sport_id', $selectedSport)))
+            ->when($searchArea !== '', fn ($query) => $query->whereHas('court', fn ($court) => $court->where('address', 'like', '%'.$searchArea.'%')))
+            ->when($searchDate, fn ($query) => $query->whereDate('game_date', $searchDate))
+            ->when($selectedSkill, fn ($query) => $query->where('skill_level', $selectedSkill))
+            ->latest()->paginate(10)->withQueryString();
 
         return view('pages.games', compact('games'));
     }
@@ -42,13 +52,18 @@ class GroupGameController extends Controller
     public function join(Request $request, GroupGame $game)
     {
         $userId = $request->user()->id;
+        $userGender = $request->user()->gender;
 
-        $pendingPayment = DB::transaction(function () use ($game, $userId): Payment {
+        $pendingPayment = DB::transaction(function () use ($game, $userId, $userGender): Payment {
             $locked = GroupGame::whereKey($game->id)->lockForUpdate()->firstOrFail();
 
             $startsAt = Carbon::parse($locked->game_date->format('Y-m-d') . ' ' . $locked->start_time);
             if ($locked->status !== 'open' || $startsAt->lte(now())) {
                 throw ValidationException::withMessages(['game' => __('This game is not available to join.')]);
+            }
+
+            if ($locked->gender_restriction === 'female' && $userGender !== 'female') {
+                throw ValidationException::withMessages(['game' => __('This game is for female players only. Set your gender to female in your profile to join.')]);
             }
 
             if (WaitingList::where('group_game_id', $locked->id)
