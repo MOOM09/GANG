@@ -13,10 +13,75 @@ use App\Http\Controllers\GroupGameController;
 use App\Http\Controllers\WaitingListController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PublicGangSiteController;
+use App\Http\Controllers\TenantTransactionController;
+use App\Http\Controllers\TenantAuthController;
 use App\Http\Controllers\Auth\PhoneVerificationController;
 
-// Static HTML + CSS website; Laravel only enforces publication/subscription access.
+// Tenant website: shared Laravel services, isolated facility data.
 Route::get('/sites/{slug}', [PublicGangSiteController::class, 'show'])->name('gang.sites.show');
+Route::get('/sites/{slug}/pages/{page}', [PublicGangSiteController::class, 'page'])->name('gang.sites.page');
+Route::get('/sites/{slug}/courts', [PublicGangSiteController::class, 'courts'])->name('gang.sites.courts');
+Route::get('/sites/{slug}/courts/{court}', [PublicGangSiteController::class, 'court'])->whereNumber('court')->name('gang.sites.court');
+Route::get('/sites/{slug}/games', [PublicGangSiteController::class, 'games'])->name('gang.sites.games');
+Route::get('/sites/{slug}/games/{game}', [TenantTransactionController::class, 'gameShow'])->name('gang.sites.game');
+Route::get('/sites/{slug}/subscriptions', [SubscriptionController::class, 'create'])->name('gang.sites.subscriptions');
+Route::prefix('/sites/{slug}')->name('gang.sites.')->controller(TenantAuthController::class)->group(function () {
+    Route::get('/login', 'login')->name('login');
+    Route::post('/login', 'authenticate')->name('login.store');
+    Route::get('/register', 'register')->name('register');
+    Route::post('/register', 'store')->middleware('throttle:5,10')->name('register.store');
+    Route::post('/logout', 'logout')->middleware('auth:web')->name('logout');
+    Route::get('/google', 'google')->middleware('throttle:10,1')->name('google');
+    Route::get('/forgot-password', 'forgot')->name('password.request');
+    Route::post('/forgot-password', 'emailReset')->middleware('throttle:5,10')->name('password.email');
+    Route::get('/reset-password/{token}', 'resetForm')->name('password.reset');
+    Route::post('/reset-password', 'reset')->middleware('throttle:10,10')->name('password.store');
+    Route::middleware(['auth:web', \App\Http\Middleware\EnsureTenantCustomerActive::class])->group(function () {
+        Route::get('/verify-phone', 'phone')->name('phone.verify');
+        Route::post('/verify-phone/send', 'send')->middleware('throttle:3,10')->name('phone.send');
+        Route::post('/verify-phone', 'verify')->middleware('throttle:10,10')->name('phone.confirm');
+    });
+});
+Route::prefix('/sites/{slug}')->name('gang.sites.')->controller(\App\Http\Controllers\WebsiteBusinessController::class)->group(function () {
+    Route::get('/offers', 'offers')->name('offers');
+    Route::get('/tournaments', 'tournaments')->name('tournaments');
+    Route::get('/assistant', 'chatbot')->name('chatbot');
+    Route::post('/assistant', 'ask')->middleware('throttle:5,1')->name('chatbot.ask');
+    Route::middleware(['auth:web', \App\Http\Middleware\EnsureTenantCustomerActive::class])->group(function () {
+        Route::post('/tournaments/{tournament}/join', 'join')->whereNumber('tournament')->name('tournaments.join');
+        Route::delete('/tournaments/{tournament}/join', 'leave')->whereNumber('tournament')->name('tournaments.leave');
+        Route::get('/notifications', 'notifications')->name('notifications');
+        Route::post('/notifications/{notice}/read', 'markRead')->name('notifications.read');
+    });
+});
+Route::middleware(['auth:web', \App\Http\Middleware\EnsureTenantCustomerActive::class])->group(function () {
+    Route::post('/sites/{slug}/subscriptions', [SubscriptionController::class, 'store'])->name('gang.sites.subscriptions.store');
+    Route::post('/sites/{slug}/subscriptions/check-availability', [SubscriptionController::class, 'checkAvailability'])->name('gang.sites.subscriptions.availability');
+    Route::get('/sites/{slug}/favorites', [PublicGangSiteController::class, 'favorites'])->name('gang.sites.favorites');
+    Route::post('/sites/{slug}/courts/{court}/favorite', [\App\Http\Controllers\WebsiteFavoriteController::class, 'update'])->whereNumber('court')->middleware('throttle:30,1')->name('gang.sites.favorites.update');
+    Route::get('/sites/{slug}/my-bookings', [PublicGangSiteController::class, 'bookings'])->name('gang.sites.bookings');
+    Route::get('/sites/{slug}/courts/{court}/availability', [BookingController::class, 'siteAvailability'])->whereNumber('court')->name('gang.sites.availability');
+    Route::get('/sites/{slug}/book', [BookingController::class, 'create'])->name('gang.sites.book');
+    Route::post('/sites/{slug}/book', [BookingController::class, 'store'])->name('gang.sites.book.store');
+    Route::prefix('/sites/{slug}')->name('gang.sites.')->controller(TenantTransactionController::class)->group(function () {
+        Route::get('/bookings/{booking}/payments/{stage}', 'bookingCheckout')->name('payments.checkout');
+        Route::get('/bookings/{booking}/payments/{stage}/success', 'bookingSuccess')->name('payments.success');
+        Route::get('/bookings/{booking}/payments/{stage}/cancel', 'bookingPaymentCancel')->name('payments.cancel');
+        Route::post('/bookings/{booking}/payments/{stage}/demo', 'bookingDemo')->name('payments.demo');
+        Route::post('/bookings/{booking}/cancel', 'bookingCancel')->name('bookings.cancel');
+        Route::get('/my-subscriptions', 'subscriptions')->name('my-subscriptions');
+        Route::get('/subscriptions/{subscription}/invoice', 'subscriptionInvoice')->name('subscriptions.invoice');
+        Route::post('/subscriptions/{subscription}/stripe-checkout', 'subscriptionCheckout')->name('subscriptions.checkout');
+        Route::get('/subscriptions/{subscription}/stripe-success', 'subscriptionSuccess')->name('subscriptions.success');
+        Route::delete('/subscriptions/{subscription}', 'subscriptionCancel')->name('subscriptions.destroy');
+        Route::post('/games/{game}/join', 'gameJoin')->name('game.join');
+        Route::post('/games/{game}/leave', 'gameLeave')->name('game.leave');
+        Route::post('/games/{game}/balance', 'gameBalance')->name('game.payment.balance');
+        Route::get('/games/{game}/payments/{payment}', 'gameCheckout')->name('game.payment.checkout');
+        Route::post('/games/{game}/payments/{payment}/confirm', 'gameConfirm')->name('game.payment.confirm');
+        Route::post('/games/{game}/payments/{payment}/cancel', 'gameCancel')->name('game.payment.cancel');
+    });
+});
 
 // CourtBook - Public Pages
 

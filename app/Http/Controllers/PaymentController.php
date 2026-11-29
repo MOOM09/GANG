@@ -20,7 +20,7 @@ class PaymentController extends Controller
         abort_unless(in_array($stage, ['deposit', 'balance'], true), 404);
 
         if ($stage === 'deposit' && in_array($booking->booking_status, ['confirmed', 'completed'], true)) {
-            return redirect()->route('courtbook.payments.success', [$booking, 'deposit']);
+            return redirect()->to(\App\Services\TenantFlow::url('courtbook.payments.success', [$booking, 'deposit']));
         }
         abort_unless($stage === 'deposit'
             ? $booking->booking_status === 'pending'
@@ -94,15 +94,15 @@ class PaymentController extends Controller
                 ]],
                 'metadata' => $metadata,
                 'payment_intent_data' => ['metadata' => $metadata],
-                'success_url' => route('courtbook.payments.success', [$lockedBooking, $stage]).'?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => route('courtbook.payments.cancel', [$lockedBooking, $stage]),
+                'success_url' => \App\Services\TenantFlow::url('courtbook.payments.success', [$lockedBooking, $stage]).'?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => \App\Services\TenantFlow::url('courtbook.payments.cancel', [$lockedBooking, $stage]),
             ], ['idempotency_key' => 'gang-checkout-v1-'.$payment->id.'-'.hash('sha256', ($oldReference ?? 'initial').'|'.$currency.'|'.$unitAmount)]);
             $payment->update(['transaction_reference' => $session->id]);
             return [$payment, $session->url, false];
         });
 
         if ($alreadyPaid) {
-            return redirect()->route('courtbook.payments.success', [$booking, $stage]);
+            return redirect()->to(\App\Services\TenantFlow::url('courtbook.payments.success', [$booking, $stage]));
         }
         if ($url !== null) {
             return redirect()->away($url);
@@ -160,11 +160,11 @@ class PaymentController extends Controller
         });
 
         if (! $paid) {
-            return redirect()->route('courtbook.payments.checkout', [$booking, $stage])
+            return redirect()->to(\App\Services\TenantFlow::url('courtbook.payments.checkout', [$booking, $stage]))
                 ->with('payment_error', __('The simulated payment failed. The booking status has not changed.'));
         }
 
-        return redirect()->route('courtbook.payments.success', [$booking, $stage]);
+        return redirect()->to(\App\Services\TenantFlow::url('courtbook.payments.success', [$booking, $stage]));
     }
 
     public function success(Request $request, Booking $booking, string $stage): View

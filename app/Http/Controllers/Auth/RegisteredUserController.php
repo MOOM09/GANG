@@ -59,6 +59,10 @@ class RegisteredUserController extends Controller
     report($e);
 }
 
+if ($site = \App\Services\TenantFlow::website()) {
+    $request->session()->regenerate();
+    return redirect()->route('gang.sites.phone.verify', $site->slug);
+}
 return redirect()->route('phone.verify');
     }
 }

@@ -1,11 +1,16 @@
-@extends('layouts.demo')
+@php
+    $website = $booking->ownerWebsite;
+    if ($website && !$website->hasAccess()) $website = null;
+    if ($website) $website->fill(app(\App\Services\WebsiteDesign::class)->publicSnapshot($website)['settings']);
+@endphp
+@extends(isset($website) ? 'site-studio.transaction-layout' : 'layouts.demo')
 
 @section('title', __('Payment'))
 @section('page', 'payment')
 
 @section('content')
     <div class="wrap page visa-checkout-page">
-        <a class="visa-back-link" href="{{ route('courtbook.bookings') }}">← {{ __('Back to my bookings') }}</a>
+        <a class="visa-back-link" href="{{ (isset($website) ? route('gang.sites.bookings', $website->slug) : route('courtbook.bookings')) }}">← {{ __('Back to my bookings') }}</a>
 
         <header class="visa-checkout-heading">
             <div>
@@ -44,7 +49,7 @@
                         <span class="visa-card-glow" aria-hidden="true"></span>
                     </div>
 
-                    <form method="POST" action="{{ route('courtbook.payments.demo', [$booking, $stage]) }}" id="demo-card-form" class="visa-card-form">
+                    <form method="POST" action="{{ \App\Services\TenantFlow::url('courtbook.payments.demo', [$booking, $stage], $website) }}" id="demo-card-form" class="visa-card-form">
                         @csrf
                         <div class="visa-field">
                             <label for="cardholder_name">{{ __('Cardholder name') }}</label>
@@ -119,7 +124,7 @@
 
                 @if ($stage === 'deposit')
                     <p class="visa-refund-note">{{ __('Any refund for this amount is subject to review and the payment method used.') }}</p>
-                    <form method="POST" action="{{ route('courtbook.bookings.cancel', $booking) }}" class="visa-cancel-form">
+                    <form method="POST" action="{{ \App\Services\TenantFlow::url('courtbook.bookings.cancel', $booking, $website) }}" class="visa-cancel-form">
                         @csrf
                         <button class="visa-cancel-button" type="submit"><span aria-hidden="true">×</span>{{ __('Cancel booking and release this time') }}</button>
                     </form>

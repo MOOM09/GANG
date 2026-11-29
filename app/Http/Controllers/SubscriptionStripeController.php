@@ -22,6 +22,7 @@ class SubscriptionStripeController extends Controller
     {
         return view('pages.subscription-invoice', [
             'subscription' => $this->owned($request, $subscription),
+            'website' => \App\Services\TenantFlow::website(),
         ]);
     }
 
@@ -44,13 +45,13 @@ class SubscriptionStripeController extends Controller
         $sessionId = (string) $request->query('session_id', '');
         try {
             if ($stripe->confirmSession($sessionId, (int) $subscription->id)) {
-                return redirect()->route('courtbook.my-subscriptions')
+                return redirect()->to(\App\Services\TenantFlow::url('courtbook.my-subscriptions'))
                     ->with('success', __('Payment completed and all subscription sessions are confirmed.'));
             }
         } catch (\Throwable $e) {
             Log::warning('Stripe payment requires verification', ['subscription' => $subscription->id, 'error' => $e->getMessage()]);
         }
-        return redirect()->route('subscriptions.invoice', $subscription)
+        return redirect()->to(\App\Services\TenantFlow::url('subscriptions.invoice', $subscription))
             ->with('payment_error', __('Payment has not been confirmed. Check the payment status or refresh the page before trying again.'));
     }
 

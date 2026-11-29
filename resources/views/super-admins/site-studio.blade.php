@@ -4,8 +4,9 @@
 
 @section('content')
     <x-super-admin.page-header title="Gang Site Studio"
-        description="{{ __('Manage court owner websites. The trial lasts six months from first publication, then costs 5 JOD per month.') }}" />
+        description="{{ __('Manage court owner websites. New trials last three months from first publication, then cost 10 JOD per month.') }}" />
     <x-super-admin.form-errors />
+    <p><a class="admin-button" href="{{ route('super_admin.site-studio.requests') }}">{{ __('Feature requests and site payments') }}</a></p>
 
     <x-super-admin.list-filters :action="route('super_admin.site-studio.index')"
         placeholder="Website name, slug or owner"

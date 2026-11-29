@@ -1,4 +1,4 @@
-@extends('layouts.demo')
+@extends(isset($website) ? 'site-studio.transaction-layout' : 'layouts.demo')
 
 @section('title', __('Book a court'))
 @section('page', 'booking-create')
@@ -10,12 +10,12 @@
     @endphp
 
     <div class="wrap page booking-create-page">
-        <a class="booking-back-link" href="{{ route('courtbook.bookings') }}"><span aria-hidden="true">←</span> {{ __('My bookings') }}</a>
+        <a class="booking-back-link" href="{{ isset($website) ? route('gang.sites.bookings', $website->slug) : route('courtbook.bookings') }}"><span aria-hidden="true">←</span> {{ __('My bookings') }}</a>
 
         <header class="booking-create-heading">
             <div>
                 <span class="booking-create-kicker"><i></i>{{ __('YOUR NEXT GAME STARTS HERE') }}</span>
-                <h1>{{ __('Book a court') }}</h1>
+                <h1>{{ __('Book a court') }} @isset($website) — {{ $website->name }} @endisset</h1>
                 <p>{{ __('Choose a court and available time, then confirm your booking.') }}</p>
             </div>
             <div class="booking-steps" aria-label="{{ __('Booking steps') }}">
@@ -53,7 +53,7 @@
                     </div>
                 </div>
 
-                <form method="POST" action="{{ route('courtbook.bookings.store') }}" id="booking-form">
+                <form method="POST" action="{{ isset($website) ? route('gang.sites.book.store', $website->slug) : route('courtbook.bookings.store') }}" id="booking-form">
                     @csrf
                     <div class="booking-form-fields">
                         <div class="booking-field booking-field-wide">
@@ -79,7 +79,7 @@
                         <div class="booking-field">
                             <label for="booking_type">{{ __('Booking type') }}</label>
                             <select id="booking_type" name="booking_type" required>
-                                @foreach (['individual', 'group', 'subscription'] as $type)
+                                @foreach (isset($website) ? ['individual'] : ['individual', 'group', 'subscription'] as $type)
                                     <option value="{{ $type }}" @selected(old('booking_type', 'individual') === $type)>
                                         {{ __(ucfirst($type)) }}
                                     </option>
@@ -289,9 +289,12 @@
                     : (startHour >= 18
                         ? Number(courtOption.dataset.eveningPrice)
                         : Number(courtOption.dataset.weekdayPrice));
-                const total = hourlyPrice * selectedDuration / 60;
+                const quotes = JSON.parse(start.selectedOptions[0]?.dataset.quotes || '{}');
+                const type = document.getElementById('booking_type')?.value;
+                const quote = quotes[end.value]?.[type === 'individual' ? 'individual' : 'regular'];
+                const total = quote ? Number(quote.total_price) : hourlyPrice * selectedDuration / 60;
                 const listedDeposit = Number(courtOption.dataset.depositAmount);
-                const deposit = listedDeposit > 0 ? Math.min(listedDeposit, total) : total;
+                const deposit = quote ? (Number(quote.deposit_amount) > 0 ? Number(quote.deposit_amount) : total) : (listedDeposit > 0 ? Math.min(listedDeposit, total) : total);
                 const balance = Math.max(0, total - deposit);
 
                 durationMessage.textContent = `${bookingCopy.bookingDuration}: ${formatDuration(selectedDuration)}`;
@@ -337,7 +340,8 @@
 
                 message.textContent = @json(__('Loading available times...'));
                 try {
-                    const response = await fetch(`/courts/${court.value}/availability?date=${encodeURIComponent(operatingDate.value)}`, {
+                    const availabilityBase = @json(isset($website) ? url('/sites/'.$website->slug.'/courts') : url('/courts'));
+                    const response = await fetch(`${availabilityBase}/${encodeURIComponent(court.value)}/availability?date=${encodeURIComponent(operatingDate.value)}`, {
                         headers: { 'Accept': 'application/json' }
                     });
                     const data = await response.json();
@@ -350,6 +354,7 @@
                         option.value = slot.start_time;
                         option.textContent = slot.start_time;
                         option.dataset.endTimes = JSON.stringify(slot.end_times);
+                        option.dataset.quotes = JSON.stringify(slot.quotes || {});
                         option.dataset.bookingDate = slot.booking_date;
                         start.appendChild(option);
                     });
@@ -398,6 +403,7 @@
                 updatePriceSummary(selectedDuration);
             });
 
+            document.getElementById('booking_type')?.addEventListener('change', () => updatePriceSummary(Number(duration.value)));
             bookingForm.addEventListener('submit', (event) => {
                 // The modal's confirmation submits the same form after review.
                 if (confirmedForPayment) {

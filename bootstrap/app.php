@@ -45,6 +45,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 return route('admin.login');
             }
 
+            if ($request->routeIs('gang.sites.*') && $request->route('slug')) {
+                return route('gang.sites.login', $request->route('slug'));
+            }
+
             return route('login');
         });
     })

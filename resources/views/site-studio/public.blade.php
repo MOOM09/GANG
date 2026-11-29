@@ -36,24 +36,104 @@
         footer{border-top:1px solid var(--line);margin-top:65px;padding:34px 0;background:var(--bg);color:var(--muted);font-size:14px}.foot{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.foot a{color:light-dark(var(--accent), color-mix(in srgb, var(--accent) 32%, white))}
         @media(max-width:900px){.hero-layout{grid-template-columns:1fr;gap:26px}.hero-photo{min-height:310px}.hero-photo img{min-height:310px;max-height:450px}.foot-grid{grid-template-columns:1fr 1fr}.foot-grid>div:first-child{grid-column:span 2}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.court-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:600px){.hero-layout{gap:20px}.hero-photo{min-height:240px;border-radius:18px}.hero-photo img{min-height:240px;max-height:340px}.foot-grid{grid-template-columns:1fr}.foot-grid>div:first-child{grid-column:auto}.location-card{padding:22px}.hero{padding:72px 0}.top-inner{grid-template-columns:minmax(0,1fr);justify-items:center;padding:12px 0;gap:10px}.brand,.nav{grid-column:1;justify-self:center}.nav{gap:18px;font-size:13px}.brand{font-size:18px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery img{height:154px}.court-grid{grid-template-columns:1fr}}
+        @include('site-studio.appearance-css')
     </style>
     <link rel="stylesheet" href="{{ asset('assets/css/language.css') }}">
 </head>
-<body class="theme-{{ in_array($website->theme, ['forest','sand','ocean','orange','midnight'], true) ? $website->theme : 'forest' }}">
+<body class="theme-{{ in_array($website->theme, ['forest','sand','ocean','orange','midnight'], true) ? $website->theme : 'forest' }} {{ $appearance ? \App\Services\WebsiteAppearance::classes($appearance) : '' }}" style="{{ \App\Services\WebsiteAppearance::variables($appearance, $website->theme) }}">
+    @php
+        $homeUrl = $public ? route('gang.sites.show', $website->slug, false) : route('admin.site-studio.preview', [], false);
+        $courtsUrl = $public ? route('gang.sites.courts', $website->slug, false) : route('admin.site-studio.preview', ['screen'=>'courts'], false);
+        $tr = fn ($en, $ar) => app()->isLocale('ar') ? $ar : $en;
+    @endphp
     <header class="top"><div class="wrap top-inner">
-        <a class="brand" href="#home">
+        <a class="brand" href="{{ $public ? route('gang.sites.show', $website->slug, false) : route('admin.site-studio.preview', [], false) }}">
             @if($website->logo_path)<img class="logo" alt="{{ __('Logo for :name', ['name' => $website->name]) }}" src="{{ '/storage/' . ltrim($website->logo_path, '/') }}">@else<span class="brand-symbol">G</span>@endif
             <span>{{ $website->name }}</span>
         </a>
-        <nav class="nav"><a href="#sports">{{ __('Sports') }}</a><a href="#contact">{{ __('Contact us') }}</a>@if($website->maps_url)<a href="#location">{{ __('Our location') }}</a>@endif<a href="{{ route('courtbook.home', [], false) }}">{{ __('Gang platform') }}</a><x-language-toggle /></nav>
+        <nav class="nav"><a href="{{ $homeUrl }}">{{ $tr('Home','الرئيسية') }}</a><a href="{{ $courtsUrl }}">{{ $tr('Courts','الملاعب') }}</a>@if($public && in_array('booking',$features,true))<a href="{{ route('gang.sites.book',$website->slug,false) }}">{{ __('Book now') }}</a>@endif @if($public)<a href="{{ route('gang.sites.bookings',$website->slug,false) }}">{{ __('My bookings') }}</a>@endif @if($public && in_array('favorites',$features,true))<a href="{{ route('gang.sites.favorites',$website->slug,false) }}">{{ $tr('Favorites','المفضلة') }}</a>@endif @if(in_array('contact', $features, true))<a href="#contact">{{ __('Contact us') }}</a>@endif @if(in_array('group_games',$features,true))<a href="{{ $public ? route('gang.sites.games',$website->slug,false) : route('admin.site-studio.preview',['screen'=>'games'],false) }}">{{ $tr('Group games','المباريات الجماعية') }}</a>@endif @if(in_array('subscriptions',$features,true))<a href="{{ $public ? route('gang.sites.subscriptions',$website->slug,false) : route('admin.site-studio.preview',['screen'=>'subscriptions'],false) }}">{{ $tr('Subscriptions','الاشتراكات') }}</a>@endif @foreach($pages as $extraPage)<a href="{{ $public ? route('gang.sites.page', [$website->slug, $extraPage['slug']], false) : route('admin.site-studio.preview', $extraPage['slug'], false) }}">{{ $extraPage['title'] }}</a>@endforeach @if($website->maps_url && in_array('maps', $features, true))<a href="#location">{{ __('Our location') }}</a>@endif @if($public)
+            @if($userId)
+                <form method="POST" action="{{ route('gang.sites.logout',$website->slug,false) }}">@csrf<button class="btn btn-outline" type="submit">{{ $tr('Log out','تسجيل الخروج') }}</button></form>
+            @else
+                <a href="{{ route('gang.sites.login',['slug'=>$website->slug,'next'=>request()->getRequestUri()],false) }}">{{ $tr('Log in','تسجيل الدخول') }}</a>
+                <a class="btn" href="{{ route('gang.sites.register',$website->slug,false) }}">{{ $tr('Register','إنشاء حساب') }}</a>
+            @endif
+        @endif
+        @if($public)
+            @include('site-studio.business-nav',['siteFeatures'=>$features])
+        @endif
+        <x-language-toggle /></nav>
     </div></header>
-    <main id="home">
+    <main id="home" class="{{ $screen === 'home' && !$page ? 'home-flow' : '' }}">
+        @if($screen === 'favorites')
+            <section class="sport-section"><div class="wrap"><h2>{{ $tr('Favorite courts','ملاعبي المفضلة') }}</h2><div class="court-grid">
+                @forelse($favoriteCourts as $savedCourt)
+                    <article class="court"><h4>{{ $savedCourt->name }}</h4><p>{{ $savedCourt->address }}</p><a class="btn btn-outline" href="{{ route('gang.sites.court',[$website->slug,$savedCourt->id],false) }}">{{ $tr('Court details','تفاصيل الملعب') }}</a></article>
+                @empty
+                    <p>{{ $tr('No saved courts yet. Open a court to save it.','لا توجد ملاعب محفوظة بعد. افتح تفاصيل الملعب لحفظه.') }}</p>
+                @endforelse
+            </div></div></section>
+        @elseif($screen === 'games')
+            <section class="sport-section"><div class="wrap"><h2>{{ $tr('Group games','المباريات الجماعية') }}</h2><div class="court-grid">
+                @forelse($games as $game)
+                    <article class="court"><h4>{{ $game->title }}</h4><p>{{ $game->court?->name }}</p><p>{{ $game->game_date->format('Y-m-d') }} · {{ substr($game->start_time,0,5) }}</p><p>{{ $game->player_price }} {{ __('JOD') }}</p>
+                    @if($public)<a class="btn" href="{{ route('gang.sites.game',[$website->slug,$game],false) }}">{{ $tr('Details and join','التفاصيل والانضمام') }}</a>@endif
+                    </article>
+                @empty<p>{{ $tr('No open games at this facility.','لا توجد مباريات مفتوحة لهذه المنشأة.') }}</p>@endforelse
+            </div><div class="hero-cta">
+                @if($games->previousPageUrl())<a class="btn btn-outline" href="{{ $games->previousPageUrl() }}">{{ $tr('Previous','السابق') }}</a>@endif @if($games->nextPageUrl())<a class="btn btn-outline" href="{{ $games->nextPageUrl() }}">{{ $tr('Next','التالي') }}</a>@endif
+            </div></div></section>
+        @elseif($screen === 'subscriptions')
+            <section class="sport-section"><div class="wrap"><h2>{{ $tr('Recurring subscriptions','الاشتراكات الرياضية') }}</h2><p>{{ $tr('Customers select a court and recurring times, then pay securely with Stripe.','يختار الزبون الملعب والمواعيد المتكررة ثم يدفع بأمان عبر Stripe.') }}</p><div class="court-grid">
+            @foreach([7=>5,14=>10,21=>15,30=>25] as $days=>$discount)<article class="court"><h4>{{ $days }} {{ $tr('days','أيام') }}</h4><p>{{ $tr('Discount','خصم') }} {{ $discount }}%</p></article>@endforeach
+            </div></div></section>
+        @elseif($screen === 'bookings')
+            <section class="sport-section"><div class="wrap">
+                <span class="kicker">{{ $website->name }}</span><h2>{{ __('My bookings') }}</h2>
+                <div class="court-grid">
+                    @forelse($bookings as $reservation)
+                        <article class="court"><h4>{{ $reservation->court?->name }}</h4><p>#{{ $reservation->id }} · {{ __($reservation->booking_status) }}</p>
+                            <p>{{ $reservation->booking_date->format('Y-m-d') }} · {{ substr($reservation->start_time,0,5) }} – {{ substr($reservation->end_time,0,5) }}</p>
+                            <p>{{ __('Total') }}: {{ $reservation->total_price }} {{ __('JOD') }}</p>
+                            @if($reservation->booking_status === 'pending')<a class="btn" href="{{ route('gang.sites.payments.checkout',[$website->slug,$reservation,'deposit'],false) }}">{{ $tr('Complete payment','إكمال الدفع') }}</a>@endif
+                            @if($reservation->booking_status === 'completed' && (float) $reservation->payments->where('status','successful')->sum('amount') < (float) $reservation->total_price)<a class="btn" href="{{ route('gang.sites.payments.checkout',[$website->slug,$reservation,'balance'],false) }}">{{ $tr('Pay balance','دفع المتبقي') }}</a>@endif
+                            @if(in_array($reservation->booking_status,['pending','confirmed'],true) && $reservation->booking_type === 'individual' && \Illuminate\Support\Carbon::parse($reservation->booking_date->format('Y-m-d').' '.$reservation->start_time)->isFuture())
+                                <form method="POST" action="{{ route('gang.sites.bookings.cancel',[$website->slug,$reservation],false) }}">@csrf <button class="btn btn-outline" type="submit">{{ $tr('Cancel booking','إلغاء الحجز') }}</button></form>
+                            @endif
+                        </article>
+                    @empty<p>{{ $tr('No bookings at this facility yet.','لا توجد حجوزات في هذه المنشأة بعد.') }}</p>@endforelse
+                </div>
+                <div class="hero-cta">@if($bookings->previousPageUrl())<a class="btn btn-outline" href="{{ $bookings->previousPageUrl() }}">{{ $tr('Previous','السابق') }}</a>@endif @if($bookings->nextPageUrl())<a class="btn btn-outline" href="{{ $bookings->nextPageUrl() }}">{{ $tr('Next','التالي') }}</a>@endif</div>
+
+            </div></section>
+        @elseif($screen === 'court')
+            <section class="sport-section"><div class="wrap">
+                <a href="{{ $courtsUrl }}">{{ $tr('← All courts','جميع الملاعب') }}</a>
+                <div class="hero-layout" style="margin-top:24px"><div><span class="kicker">{{ $website->name }}</span><h2>{{ $court->name }}</h2><p>{{ $court->address }}</p>
+                    <div class="stats"><span class="stat">{{ $tr('Weekdays','أيام الأسبوع') }} <b>{{ $court->weekday_price }}</b> {{ __('JOD') }}</span><span class="stat">{{ $tr('Weekends','عطلة الأسبوع') }} <b>{{ $court->weekend_price }}</b> {{ __('JOD') }}</span><span class="stat">{{ $tr('Evening','المساء') }} <b>{{ $court->evening_price }}</b> {{ __('JOD') }}</span></div>
+                    <p>{{ $tr('Opening hours','ساعات العمل') }}: {{ substr($court->opening_time,0,5) }} – {{ substr($court->closing_time,0,5) }}</p><p>{{ $tr('Minimum booking','الحد الأدنى للحجز') }}: {{ $court->min_booking_minutes }} {{ $tr('minutes','دقيقة') }}</p>
+                    @if(in_array('reviews',$features,true) && $court->reviews_count > 0)<p>★ {{ number_format($court->reviews_avg_rating,1) }} / 5 ({{ $court->reviews_count }})</p>@endif
+                    @if($public && in_array('booking',$features,true))<a class="btn" href="{{ route('gang.sites.book',['slug'=>$website->slug,'court_id'=>$court->id],false) }}">{{ __('Book now') }}</a>@endif
+                    @if($public && $userId && in_array('favorites',$features,true))
+                        <form method="POST" action="{{ route('gang.sites.favorites.update',[$website->slug,$court->id],false) }}" style="margin-top:14px">@csrf
+                            <input type="hidden" name="saved" value="{{ in_array((int)$court->id,$favoriteIds,true) ? 0 : 1 }}">
+                            <button type="submit" class="btn btn-outline" style="cursor:pointer;font-family:inherit">{{ in_array((int)$court->id,$favoriteIds,true) ? $tr('Remove favorite','إزالة من المفضلة') : $tr('Save to favorites','حفظ في المفضلة') }}</button>
+                        </form>
+                    @endif
+                </div><div class="hero-photo"><img src="{{ $court->thumbnailUrl() }}" alt="{{ $court->name }}"></div></div>
+            </div></section>
+        @elseif($page)
+            <section class="sport-section"><div class="wrap"><h1>{{ $page['title'] }}</h1><p class="desc">{{ $page['body'] }}</p></div></section>
+        @else
+        @if($screen === 'courts')
+            <section class="sport-section"><div class="wrap"><span class="kicker">{{ $website->name }}</span><h2>{{ $tr('Explore our courts','استكشف ملاعبنا') }}</h2><p>{{ $tr('Choose a sport and find your next court.','اختر رياضتك وملعبك القادم.') }}</p></div></section>
+        @else
         <section class="hero"><div class="wrap hero-layout"><div class="hero-copy">
             <span class="eyebrow">{{ __('GANG · SPORT EXPERIENCES') }}</span>
             <h1>{{ $website->name }}</h1>
             <p>{{ $website->tagline ?: __('Your new place for sports, excitement, and a challenge.') }}</p>
             @if($website->intro)<p>{{ $website->intro }}</p>@endif
-            <div class="hero-cta"><a class="btn" href="#sports">{{ __('Explore our sports') }}</a><a class="btn btn-outline" href="{{ route('courtbook.home', [], false) }}">{{ __('Book through Gang') }}</a></div>
+            <div class="hero-cta"><a class="btn" href="{{ $courtsUrl }}">{{ __('Explore our sports') }}</a>@if(in_array('booking', $features, true))<a class="btn btn-outline" href="{{ $public ? route('gang.sites.book', $website->slug, false) : '#sports' }}">{{ __('Book now') }}</a>@endif</div>
             <div class="stats"><span class="stat"><b>{{ $sections->count() }}</b> {{ __('sports') }}</span><span class="stat">{{ __('Secure booking through Gang') }}</span></div>
         </div>
         <div class="hero-photo">
@@ -63,13 +143,14 @@
                 <div class="hero-placeholder"><b>G</b><span>{{ $website->name }}</span><span>{{ __('Upload a cover photo in the site dashboard to show it here.') }}</span></div>
             @endif
         </div></div></section>
+        @endif
         <div id="sports">
         @foreach($sections as $section)
             <section class="sport-section" id="sport-{{ $section->sport_id }}"><div class="wrap">
                 <span class="kicker">{{ __('SPORT /') }} {{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                 <h2>{{ $section->title ?: __($section->sport->name) }}</h2>
                 <p class="desc">{{ $section->description ?: __('Choose a court and enjoy your game.') }}</p>
-                @if(count($section->images ?? []) > 0)
+                @if(in_array('gallery', $features, true) && count($section->images ?? []) > 0)
                     <div class="gallery" aria-label="{{ __('Photos of :sport', ['sport' => __($section->sport->name)]) }}">
                         @foreach(array_slice($section->images ?? [], 0, 5) as $image)
                             <img loading="lazy" alt="{{ $section->sport->name }}" src="{{ '/storage/' . ltrim($image, '/') }}">
@@ -79,33 +160,41 @@
                 <h3 class="court-title">{{ __('Courts for') }} {{ $section->sport->name }}</h3>
                 <div class="court-grid">
                     @foreach($section->courts as $court)
-                        <article class="court"><h4>{{ $court->name }}</h4><p>{{ $court->address }}</p>
-                            <a class="btn" href="{{ route('courtbook.court', ['court' => $court->id], false) }}" aria-label="{{ __('Book :court through Gang', ['court' => $court->name]) }}">{{ __('Book now') }}</a>
+                        <article class="court"><img loading="lazy" src="{{ $court->thumbnailUrl() }}" alt="{{ $court->name }}" style="width:100%;height:160px;object-fit:cover;border-radius:12px"><h4>{{ $court->name }}</h4><p>{{ $court->address }}</p>
+                            <p>{{ $tr('Weekday rate','سعر أيام الأسبوع') }}: {{ $court->weekday_price }} {{ __('JOD') }}</p>
+                            <a class="btn btn-outline" href="{{ $public ? route('gang.sites.court',[$website->slug,$court->id],false) : route('admin.site-studio.preview',['screen'=>'court','court'=>$court->id],false) }}">{{ $tr('Court details','تفاصيل الملعب') }}</a>
+                            @if(in_array('reviews', $features, true) && $court->reviews_count > 0)
+                                <p>★ {{ number_format($court->reviews_avg_rating, 1) }} / 5 ({{ $court->reviews_count }})</p>
+                            @endif
+                            @if(in_array('booking', $features, true))
+                                <a class="btn" href="{{ $public ? route('gang.sites.book', ['slug' => $website->slug, 'court_id' => $court->id], false) : '#sports' }}" aria-label="{{ __('Book :court through Gang', ['court' => $court->name]) }}">{{ __('Book now') }}</a>
+                            @endif
                         </article>
                     @endforeach
                 </div>
             </div></section>
         @endforeach
         </div>
-        @if($website->maps_url)
+        @if($website->maps_url && in_array('maps', $features, true))
         <section class="location-section" id="location"><div class="wrap"><div class="location-card">
             <div><span class="kicker">{{ __('LOCATION') }}</span><h2>{{ __('Facility location') }}</h2><p>{{ __('Open :name in Google Maps for directions.', ['name' => $website->name]) }}</p></div>
             <a class="btn" href="{{ $website->maps_url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ __('Open :name in Google Maps', ['name' => $website->name]) }}">{{ __('📍 Open in Google Maps ↗') }}</a>
         </div></div></section>
         @endif
+        @endif
     </main>
     <footer class="site-footer" id="contact"><div class="wrap">
         <div class="foot-grid">
             <div><h3>{{ $website->name }}</h3><p>{{ $website->tagline ?: __('Your place for sports and a challenge.') }}</p><p style="margin-top:14px">{{ __('Bookings are managed through Gang. The information below comes from the facility owner.') }}</p></div>
-            <div><h4>{{ __('Contact us') }}</h4><div class="footer-links">
+            @if(in_array('contact', $features, true))<div><h4>{{ __('Contact us') }}</h4><div class="footer-links">
                 @if($website->admin?->name)<span>👤 {{ $website->admin->name }}</span>@endif
                 @if($website->admin?->email)<a href="mailto:{{ $website->admin->email }}">✉️ {{ $website->admin->email }}</a>@endif
                 @if($whatsappUrl)<a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer">{{ __('💬 WhatsApp:') }} {{ $website->admin->phone }}</a>@elseif($website->admin?->phone)<span>☎️ {{ $website->admin->phone }}</span>@endif
-            </div></div>
+            </div></div>@endif
             <div><h4>{{ __('Useful links') }}</h4><div class="footer-links">
-                <a href="#sports">{{ __('Sports and courts') }}</a>
-                @if($website->maps_url)<a href="{{ $website->maps_url }}" target="_blank" rel="noopener noreferrer">{{ __('📍 Facility location in Google Maps') }}</a>@endif
-                <a href="{{ route('courtbook.home', [], false) }}">{{ __('Book through Gang') }}</a>
+                <a href="{{ $courtsUrl }}">{{ __('Sports and courts') }}</a>
+                @if($website->maps_url && in_array('maps', $features, true))<a href="{{ $website->maps_url }}" target="_blank" rel="noopener noreferrer">{{ __('📍 Facility location in Google Maps') }}</a>@endif
+                @if(in_array('booking', $features, true))<a href="{{ $public ? route('gang.sites.book', $website->slug, false) : '#sports' }}">{{ __('Book now') }}</a>@endif
             </div></div>
         </div>
         <div class="footer-bottom"><span>© {{ date('Y') }} {{ $website->name }} {{ __('· All rights reserved') }}</span><span>{{ __('Made for the sports community by Gang') }}</span></div>

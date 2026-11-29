@@ -12,6 +12,7 @@ class Booking extends Model
 {
     protected $fillable = [
         'court_id',
+        'owner_website_id',
         'user_id',
         'created_by_admin_id',
         'subscription_id',
@@ -51,6 +52,11 @@ class Booking extends Model
             && $this->created_at !== null
             && $at->lt($startsAt)
             && $at->lte($this->created_at->copy()->addHours(24));
+    }
+
+    public function ownerWebsite(): BelongsTo
+    {
+        return $this->belongsTo(OwnerWebsite::class);
     }
 
     public function court(): BelongsTo

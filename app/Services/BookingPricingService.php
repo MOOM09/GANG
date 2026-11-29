@@ -7,6 +7,11 @@ use Illuminate\Support\Carbon;
 
 class BookingPricingService
 {
+    public function individual(Court $court, string $date, string $startTime, string $endTime): array
+    {
+        return WebsiteOffers::discounted($this->calculate($court,$date,$startTime,$endTime), app(WebsiteOffers::class)->percent($court,$date));
+    }
+
     public function calculate(Court $court, string $date, string $startTime, string $endTime): array
     {
         $start = Carbon::parse("{$date} {$startTime}");

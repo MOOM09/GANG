@@ -93,11 +93,16 @@ class RecurringSubscriptionService
         ];
     }
 
-    public function subscribe(int $userId, int $courtId, array $input): Subscription
+    public function subscribe(int $userId, int $courtId, array $input, ?\App\Models\OwnerWebsite $website = null): Subscription
     {
-        return DB::transaction(function () use ($userId, $courtId, $input) {
+        return DB::transaction(function () use ($userId, $courtId, $input, $website) {
+            if ($website) {
+                $website = \App\Models\OwnerWebsite::whereKey($website->id)->lockForUpdate()->firstOrFail();
+                abort_unless($website->hasAccess() && in_array('subscriptions', app(WebsiteDesign::class)->enabled($website, true), true), 404);
+            }
             // Serializes ordinary bookings and recurring subscriptions on this court.
             $court = Court::query()->whereKey($courtId)->lockForUpdate()->firstOrFail();
+            if ($website) abort_unless((int) $court->admin_id === (int) $website->admin_id, 404);
             if ($court->status !== 'approved' || (float) $court->weekday_price <= 0) {
                 throw ValidationException::withMessages([
                     'court_id' => 'This court is not available for subscriptions.',
@@ -116,6 +121,7 @@ class RecurringSubscriptionService
             $subscription = Subscription::create([
                 'user_id' => $userId,
                 'admin_id' => $court->admin_id,
+                'owner_website_id' => $website?->id,
                 'court_id' => $court->id,
                 'package_name' => $duration.'-Day Fixed Schedule',
                 'total_hours' => $quote['total_hours'],

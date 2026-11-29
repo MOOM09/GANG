@@ -1,4 +1,4 @@
-@extends('layouts.demo')
+@extends(isset($website) ? 'site-studio.transaction-layout' : 'layouts.demo')
 
 @section('title', __('Court subscription'))
 @section('page', 'subscriptions')
@@ -64,7 +64,7 @@
 
 @section('content')
 <div class="wrap page recurring-page">
-    <a href="{{ route('courtbook.courts') }}" class="recurring-back"><span aria-hidden="true">→</span> {{ __('Explore Courts') }}</a>
+    <a href="{{ isset($website) ? route('gang.sites.courts',$website->slug) : route('courtbook.courts') }}" class="recurring-back"><span aria-hidden="true">→</span> {{ __('Explore Courts') }}</a>
     <div class="rec-intro">
         <span class="eyebrow">{{ __('Gang subscription') }}</span>
         <h1>{{ __('Set a regular time to play each week') }}</h1>
@@ -95,7 +95,7 @@
             @if ($courts->isEmpty())
                 <p>{{ __('No approved courts are available for subscriptions right now.') }}</p>
             @else
-                <form method="POST" action="{{ route('subscriptions.store') }}" id="recurring-form">
+                <form method="POST" action="{{ isset($website) ? route('gang.sites.subscriptions.store',$website->slug) : route('subscriptions.store') }}" id="recurring-form">
                     @csrf
                     <div class="rec-field">
                         <label for="rec-court">{{ __('Court') }}</label>
@@ -171,7 +171,7 @@
             @endif
         @else
             <p class="rec-help">{{ __('You can browse packages. Sign in as a player to choose playing times.') }}</p>
-            <a href="{{ route('login') }}" class="button rec-btn rec-submit">{{ __('Log in') }}</a>
+            <a href="{{ (isset($website) ? route('gang.sites.login', ['slug'=>$website->slug, 'next'=>request()->getRequestUri()]) : route('login')) }}" class="button rec-btn rec-submit">{{ __('Log in') }}</a>
         @endauth
     </section>
 </div>

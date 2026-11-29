@@ -1,4 +1,4 @@
-@extends('layouts.demo')
+@extends(isset($website) ? 'site-studio.transaction-layout' : 'layouts.demo')
 
 @section('title', __('Verify phone'))
 @section('page', 'phone-verification')
@@ -11,7 +11,7 @@
                 'description' => 'Enter your mobile number to receive a verification code.',
             ])
             <section class="panel phone-verify-form-card">
-                <form method="POST" action="{{ route('phone.send') }}" class="phone-verify-form">
+                <form method="POST" action="{{ (isset($website) ? route('gang.sites.phone.send', $website->slug) : route('phone.send')) }}" class="phone-verify-form">
                     @csrf
                     <label for="phone-number">{{ __('Phone number') }}</label>
                     <input id="phone-number" name="phone" type="tel" dir="ltr" autocomplete="tel"
@@ -41,7 +41,7 @@
                 <h2 id="phone-code-title">{{ __('Enter your code') }}</h2>
                 <p class="phone-verify-copy">{{ __('Enter the 6-digit code sent to your phone.') }}</p>
 
-                <form method="POST" action="{{ route('phone.confirm') }}" class="phone-verify-form">
+                <form method="POST" action="{{ (isset($website) ? route('gang.sites.phone.confirm', $website->slug) : route('phone.confirm')) }}" class="phone-verify-form">
                     @csrf
                     <label for="phone-otp">{{ __('Verification code') }}</label>
                     <input
@@ -72,7 +72,7 @@
                 <span class="eyebrow">{{ __('Need a new code?') }}</span>
                 <h2>{{ __('Didn’t get the code?') }}</h2>
                 <p>{{ __('No worries. Ask us to send another code to your phone.') }}</p>
-                <form method="POST" action="{{ route('phone.send') }}">
+                <form method="POST" action="{{ (isset($website) ? route('gang.sites.phone.send', $website->slug) : route('phone.send')) }}">
                     @csrf
                     <button class="outline" type="submit">{{ __('Send me a new code') }}</button>
                 </form>

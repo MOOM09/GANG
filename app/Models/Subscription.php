@@ -9,6 +9,7 @@ class Subscription extends Model
 {
     protected $fillable=[ 'user_id',
         'admin_id',
+        'owner_website_id',
         'previous_subscription_id',
         'package_name',
         'total_hours',

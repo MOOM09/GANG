@@ -30,13 +30,14 @@ class GroupGameController extends Controller
     public function show(GroupGame $game)
     {
         $game->load(['court.sports', 'joinedPlayers', 'reservedPlayers']);
-        $participation = Auth::check()
-            ? DB::table('game_players')->where('group_game_id', $game->id)->where('user_id', Auth::id())->first()
+        $guard = \App\Services\TenantFlow::website() ? Auth::guard('web') : Auth::guard();
+        $participation = $guard->check()
+            ? DB::table('game_players')->where('group_game_id', $game->id)->where('user_id', $guard->id())->first()
             : null;
         $offerInProgress = WaitingList::where('group_game_id', $game->id)
             ->whereIn('status', ['offered', 'accepted'])
             ->where('offer_expires_at', '>', now())->exists();
-        return view('pages.game', compact('game', 'participation', 'offerInProgress'));
+        return view('pages.game', compact('game', 'participation', 'offerInProgress') + ['website' => \App\Services\TenantFlow::website()]);
     }
 
     public function join(Request $request, GroupGame $game)
@@ -133,11 +134,11 @@ class GroupGameController extends Controller
 
         if ($pendingPayment->status === 'successful') {
             app(WaitingListOfferService::class)->afterGroupGameSpotAvailable($game->id);
-            return redirect()->route('games.show', $game->id)
+            return redirect()->to(\App\Services\TenantFlow::url('games.show', $game->id))
                 ->with('success', __('You joined the game.'));
         }
 
-        return redirect()->route('games.payment.checkout', [$game->id, $pendingPayment->id]);
+        return redirect()->to(\App\Services\TenantFlow::url('games.payment.checkout', [$game->id, $pendingPayment->id]));
     }
 
     public function paymentCheckout(Request $request, GroupGame $game, Payment $payment)
@@ -222,7 +223,7 @@ class GroupGameController extends Controller
                     app(WaitingListOfferService::class)->afterGroupGameSpotAvailable($game->id);
                 }
 
-                return redirect()->route('games.show', $game->id)->with('success', $stage === 'deposit'
+                return redirect()->to(\App\Services\TenantFlow::url('games.show', $game->id))->with('success', $stage === 'deposit'
                     ? 'Deposit paid. You joined the game.'
                     : __('Remaining balance paid.'));
             }
@@ -242,7 +243,7 @@ class GroupGameController extends Controller
                 }
             });
             if ($stage === 'deposit') app(WaitingListOfferService::class)->afterGroupGameSpotAvailable($game->id);
-            return redirect()->route('games.show', $game->id)
+            return redirect()->to(\App\Services\TenantFlow::url('games.show', $game->id))
                 ->with('error', __('Payment was cancelled. You can continue when ready.'));
         }
 
@@ -259,14 +260,14 @@ class GroupGameController extends Controller
                     ],
                 ]],
                 'metadata' => ['payment_id' => (string) $payment->id, 'game_id' => (string) $game->id],
-                'success_url' => route('games.payment.checkout', [$game->id, $payment->id]) . '?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => route('games.payment.checkout', [$game->id, $payment->id]) . '?cancelled=1',
+                'success_url' => \App\Services\TenantFlow::url('games.payment.checkout', [$game->id, $payment->id]) . '?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => \App\Services\TenantFlow::url('games.payment.checkout', [$game->id, $payment->id]) . '?cancelled=1',
             ]);
 
             return redirect()->away($session->url);
         }
 
-        return view('pages.game-payment-checkout', compact('game', 'payment'));
+        return view('pages.game-payment-checkout', compact('game', 'payment') + ['website' => \App\Services\TenantFlow::website()]);
     }
 
     public function confirmPayment(Request $request, GroupGame $game, Payment $payment)
@@ -359,11 +360,11 @@ class GroupGameController extends Controller
         }
 
         if ($outcome === 'failure') {
-            return redirect()->route('games.show', $game->id)
+            return redirect()->to(\App\Services\TenantFlow::url('games.show', $game->id))
                 ->with('error', __('Payment failed. You were not added to the game.'));
         }
 
-        return redirect()->route('games.show', $game->id)
+        return redirect()->to(\App\Services\TenantFlow::url('games.show', $game->id))
             ->with('success', $stage === 'deposit' ? __('Payment successful. You joined the game.') : __('Remaining balance paid.'));
     }
 
@@ -401,7 +402,7 @@ class GroupGameController extends Controller
 
         if ($released) app(WaitingListOfferService::class)->afterGroupGameSpotAvailable($game->id);
 
-        return redirect()->route('games.show', $game->id)
+        return redirect()->to(\App\Services\TenantFlow::url('games.show', $game->id))
             ->with('success', __('Payment cancelled.'));
     }
 
@@ -469,7 +470,7 @@ class GroupGameController extends Controller
             ])->save();
         }
 
-        return redirect()->route('games.payment.checkout', [$game->id, $payment->id]);
+        return redirect()->to(\App\Services\TenantFlow::url('games.payment.checkout', [$game->id, $payment->id]));
     }
 
     private function refreshGameAndBookingPaymentState(GroupGame $game): void

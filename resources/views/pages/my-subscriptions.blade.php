@@ -1,4 +1,4 @@
-@extends('layouts.demo')
+@extends(isset($website) ? 'site-studio.transaction-layout' : 'layouts.demo')
 
 @section('title', __('My Subscriptions'))
 @section('page', 'my-subscriptions')
@@ -18,7 +18,7 @@
                     <h1>{{ __('My Subscriptions') }}</h1>
                     <p>{{ __('Your court packages, playing hours and schedule in one place.') }}</p>
                 </div>
-                <a class="button bookings-new-button" href="{{ route('courtbook.subscriptions') }}">
+                <a class="button bookings-new-button" href="{{ \App\Services\TenantFlow::url('courtbook.subscriptions') }}">
                     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
                     {{ __('Explore subscriptions') }}
                 </a>
@@ -53,7 +53,7 @@
                     <span class="bookings-eyebrow">{{ __('MAKE MORE TIME FOR YOUR GAME') }}</span>
                     <h2>{{ __('No subscriptions yet') }}</h2>
                     <p>{{ __('Choose a court and schedule a subscription to see your package details here.') }}</p>
-                    <a class="button" href="{{ route('courtbook.subscriptions') }}">{{ __('Explore subscriptions') }}</a>
+                    <a class="button" href="{{ \App\Services\TenantFlow::url('courtbook.subscriptions') }}">{{ __('Explore subscriptions') }}</a>
                 </section>
             @else
                 <section class="booking-section" aria-labelledby="my-subscriptions-title">
@@ -116,8 +116,8 @@
                                         <span>{{ __('Subscription total') }} <strong>{{ number_format((float) $subscription->amount, 2) }} {{ __('JOD') }}</strong></span>
                                         <div class="subscription-pass-actions">
                                             @if ($subscription->status === 'pending' && $subscription->paid_at === null)
-                                                <a class="booking-pass-action" href="{{ route('subscriptions.invoice', $subscription) }}">{{ __('Continue payment') }}</a>
-                                                <form action="{{ route('subscriptions.destroy', $subscription) }}" method="POST"
+                                                <a class="booking-pass-action" href="{{ \App\Services\TenantFlow::url('subscriptions.invoice', $subscription) }}">{{ __('Continue payment') }}</a>
+                                                <form action="{{ \App\Services\TenantFlow::url('subscriptions.destroy', $subscription) }}" method="POST"
                                                     onsubmit="return confirm(@js(__('Cancel this subscription request?')))">
                                                     @csrf
                                                     @method('DELETE')
@@ -151,7 +151,7 @@
                 <span class="bookings-eyebrow">{{ __('COURTBOOK ACCOUNT') }}</span>
                 <h1>{{ __('Your subscriptions, all in one place.') }}</h1>
                 <p>{{ __('Log in to see your subscription packages and playing hours.') }}</p>
-                <a class="button" href="{{ route('login') }}">{{ __('Log in') }}</a>
+                <a class="button" href="{{ (isset($website) ? route('gang.sites.login', ['slug'=>$website->slug, 'next'=>request()->getRequestUri()]) : route('login')) }}">{{ __('Log in') }}</a>
             </section>
         @endguest
     </div>

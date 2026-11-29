@@ -13,10 +13,12 @@ class PhoneVerificationController extends Controller
     public function show()
     {
         if (auth()->user()->phone_verified_at) {
-            return redirect('/');
+            return ($site = \App\Services\TenantFlow::website())
+                ? \App\Services\TenantAuthFlow::finish(request(), $site)
+                : redirect('/');
         }
 
-        return view('pages.verify-phone');
+        return view('pages.verify-phone', ['website' => \App\Services\TenantFlow::website()]);
     }
 
     public function send(Request $request, PhoneOtpService $otp)
@@ -24,7 +26,9 @@ class PhoneVerificationController extends Controller
         $user = $request->user();
 
         if ($user->phone_verified_at) {
-            return redirect('/');
+            return ($site = \App\Services\TenantFlow::website())
+                ? \App\Services\TenantAuthFlow::finish(request(), $site)
+                : redirect('/');
         }
 
         if ($user->phone === null) {
@@ -84,6 +88,8 @@ class PhoneVerificationController extends Controller
 
         \Illuminate\Support\Facades\RateLimiter::clear($key);
 
-        return redirect('/')->with('success', __('Phone verified successfully.'));
+        $site = \App\Services\TenantFlow::website();
+        return ($site ? \App\Services\TenantAuthFlow::finish($request, $site) : redirect('/'))
+            ->with('success', __('Phone verified successfully.'));
     }
 }

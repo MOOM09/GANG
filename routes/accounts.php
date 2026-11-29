@@ -115,6 +115,9 @@ Route::prefix('super-admin')->name('super_admin.')->group(function () {
             ->name('applications.attachments.download');
 
         // Gang Site Studio
+        Route::get('/site-studio/requests', [\App\Http\Controllers\SuperAdmin\WebsiteRequestController::class, 'index'])->name('site-studio.requests');
+        Route::patch('/site-studio/requests/{featureRequest}', [\App\Http\Controllers\SuperAdmin\WebsiteRequestController::class, 'update'])->name('site-studio.requests.update');
+
         Route::get('/site-studio', [GangSiteManagementController::class, 'index'])
             ->name('site-studio.index');
 
@@ -245,9 +248,32 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/sms-logs', [SmsLogController::class, 'index'])
                 ->name('sms-logs.index');
 
+            // AI design workspace (all writes scoped to the authenticated owner).
+            Route::prefix('site-studio/designer')->name('site-studio.designer.')->controller(\App\Http\Controllers\Admin\WebsiteDesignController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/prompt', 'prompt')->middleware('throttle:3,1')->name('prompt');
+                Route::post('/features', 'features')->name('features');
+                Route::post('/pages', 'savePage')->name('pages.save');
+                Route::delete('/pages/{page}', 'deletePage')->whereNumber('page')->name('pages.delete');
+                Route::post('/versions/{version}/restore', 'restore')->whereNumber('version')->name('restore');
+                Route::post('/requests', 'requestFeature')->middleware('throttle:10,1')->name('request');
+            });
+
+            Route::prefix('site-studio/business')->name('site-studio.business.')->controller(\App\Http\Controllers\Admin\WebsiteBusinessController::class)->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/offers', 'offer')->name('offers.store');
+                Route::delete('/offers/{offer}', 'removeOffer')->whereNumber('offer')->name('offers.destroy');
+                Route::post('/tournaments', 'tournament')->name('tournaments.store');
+                Route::patch('/tournaments/{tournament}', 'cancelTournament')->whereNumber('tournament')->name('tournaments.cancel');
+                Route::get('/tournaments/{tournament}/players', 'entrants')->whereNumber('tournament')->name('tournaments.players');
+                Route::post('/notifications', 'notifyCustomer')->middleware('throttle:10,1')->name('notifications.store');
+            });
+
             // Gang Site Studio
             Route::get('/site-studio', [GangSiteStudioController::class, 'index'])
                 ->name('site-studio.index');
+
+            Route::get('/site-studio/settings', [GangSiteStudioController::class, 'settings'])->name('site-studio.settings');
 
             Route::post('/site-studio', [GangSiteStudioController::class, 'store'])
                 ->name('site-studio.store');
@@ -265,7 +291,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
                 ->middleware('throttle:3,1')
                 ->name('site-studio.generate');
 
-            Route::get('/site-studio/preview', [GangSiteStudioController::class, 'preview'])
+            Route::get('/site-studio/preview/{page?}', [GangSiteStudioController::class, 'preview'])
                 ->name('site-studio.preview');
 
             Route::post('/site-studio/publish', [GangSiteStudioController::class, 'publish'])

@@ -7,6 +7,7 @@ use App\Models\OwnerWebsite;
 use App\Models\OwnerWebsiteSection;
 use App\Services\GangSiteBuilder;
 use App\Services\GangSiteGemini;
+use App\Services\WebsiteDesign;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -23,6 +24,14 @@ class GangSiteStudioController extends Controller
     }
 
     public function index(GangSiteBuilder $builder)
+    {
+        if (OwnerWebsite::where('admin_id', auth('admin')->id())->exists()) {
+            return redirect()->route('admin.site-studio.designer.index');
+        }
+        return $this->settings($builder);
+    }
+
+    public function settings(GangSiteBuilder $builder)
     {
         $website = OwnerWebsite::where('admin_id', auth('admin')->id())->first();
         $sports = $builder->approvedSports(auth('admin')->id());
@@ -83,7 +92,8 @@ class GangSiteStudioController extends Controller
             'maps_url' => ['nullable', 'string', 'url', 'max:2048'],
         ]);
         $this->validateMapsUrl($request, $data['maps_url'] ?? null, $website->maps_url);
-        $website->update(collect($data)->only(['name', 'tagline', 'intro', 'theme', 'maps_url'])->all());
+        app(WebsiteDesign::class)->mutate($website, 'Before settings edit', fn ($locked) => $locked->update(collect($data)->only(['name', 'tagline', 'intro', 'theme', 'maps_url'])->all()));
+        $website->refresh();
         if ($request->hasFile('logo')) {
             $old = $website->logo_path;
             $website->update(['logo_path' => $request->file('logo')->store('site-studio/' . $website->id . '/logo', 'public')]);
@@ -148,10 +158,12 @@ private function validateMapsUrl(Request $request, ?string $url, ?string $existi
         foreach ($newImages as $file) {
             $added[] = $file->store('site-studio/' . $item->owner_website_id . '/sport-' . $item->sport_id, 'public');
         }
-        $item->update([
+        app(WebsiteDesign::class)->mutate($item->website, 'Before sport section edit', function ($locked) use ($item, $data, $current, $added) {
+            $locked->sections()->findOrFail($item->id)->update([
             'title' => $data['title'], 'description' => $data['description'] ?? '',
             'sort_order' => $data['sort_order'], 'images' => array_merge($current, $added),
-        ]);
+            ]);
+        });
         $this->refreshPublished($item->website, $builder);
         return back()->with('success', __('Sport section updated.'));
     }
@@ -187,16 +199,16 @@ private function validateMapsUrl(Request $request, ?string $url, ?string $existi
             Log::warning('Gang Site Studio AI failed', ['owner_website_id' => $website->id, 'error' => $e->getMessage()]);
             return back()->with('error', __('AI generation failed: check Gemini configuration or quota, and retry.'));
         }
-        DB::transaction(function () use ($website, $sections, $result) {
-            $website->update([
-                'tagline' => $result['tagline'] ?: $website->tagline,
-                'intro' => $result['intro'] ?: $website->intro,
+        app(WebsiteDesign::class)->mutate($website, 'Before AI copy generation', function ($locked) use ($sections, $result) {
+            $locked->update([
+                'tagline' => $result['tagline'] ?: $locked->tagline,
+                'intro' => $result['intro'] ?: $locked->intro,
                 'ai_generated_at' => now(),
             ]);
             foreach ($sections as $section) {
                 if (!isset($result['sections'][$section->sport_id])) continue;
                 $text = $result['sections'][$section->sport_id];
-                $section->update([
+                $locked->sections()->findOrFail($section->id)->update([
                     'title' => $text['title'] ?: $section->title,
                     'description' => $text['description'] ?: $section->description,
                 ]);
@@ -206,9 +218,9 @@ private function validateMapsUrl(Request $request, ?string $url, ?string $existi
         return back()->with('success', __('Website copy updated. Your selected theme was preserved.'));
     }
 
-    public function preview(GangSiteBuilder $builder)
+    public function preview(Request $request, GangSiteBuilder $builder, ?string $page = null)
     {
-        return response($builder->html($this->mine()))->header('Content-Type', 'text/html; charset=UTF-8')
+        return response($builder->html($this->mine(), false, $page, $page === null && in_array($request->query('screen'), ['courts','games','subscriptions'], true) ? $request->query('screen') : 'home', $page === null && $request->query('screen') === 'court' ? $request->integer('court') : null))->header('Content-Type', 'text/html; charset=UTF-8')
             ->header('Cache-Control', 'no-store')->header('Content-Security-Policy', $this->csp());
     }
 
@@ -216,12 +228,17 @@ private function validateMapsUrl(Request $request, ?string $url, ?string $existi
     {
         $website = $this->mine();
         if ($builder->approvedSports($website->admin_id)->isEmpty()) return back()->with('error', __('At least one approved court is required.'));
-        if (!$website->trial_started_at) {
-            $website->update(['trial_started_at' => now(), 'trial_ends_at' => now()->addMonthsNoOverflow(6)]);
-        }
-        $builder->saveHtml($website);
-        $website->update(['is_published' => true]);
-        return back()->with('success', __('Site published. Your 6-month free trial begins at first publication.'));
+        DB::transaction(function () use ($website, $builder) {
+            $locked = OwnerWebsite::whereKey($website->id)->lockForUpdate()->firstOrFail();
+            if (!$locked->trial_started_at) {
+                $locked->update(['trial_started_at' => now(), 'trial_ends_at' => now()->addMonthsNoOverflow((int) config('site_studio.trial_months'))]);
+            }
+            $design = app(WebsiteDesign::class);
+            $design->remember($locked, 'Published version');
+            $locked->update(['is_published' => true, 'published_design' => $design->snapshot($locked)]);
+            $builder->saveHtml($locked);
+        });
+        return back()->with('success', __('Site published. Your free trial begins at first publication.'));
     }
 
     public function unpublish()

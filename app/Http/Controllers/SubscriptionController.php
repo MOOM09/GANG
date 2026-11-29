@@ -12,10 +12,23 @@ use App\Services\RecurringSubscriptionService;
 
 class SubscriptionController extends Controller
 {
+    private function subscriptionWebsite(Request $request): ?\App\Models\OwnerWebsite
+    {
+        $slug = $request->route('slug');
+        if ($slug === null) return null;
+        $site = \App\Models\OwnerWebsite::with('admin')->where('slug',$slug)->firstOrFail();
+        $design = app(\App\Services\WebsiteDesign::class);
+        abort_unless($site->hasAccess() && in_array('subscriptions',$design->enabled($site,true),true),404);
+        $site->fill($design->publicSnapshot($site)['settings']);
+        return $site;
+    }
+
     // Display subscriptions belonging to the logged-in user.
     public function index(Request $request)
 {
+    $website = \App\Services\TenantFlow::website();
     $subscriptions = Subscription::query()
+        ->when($website, fn ($q) => $q->where('owner_website_id',$website->id)->where('admin_id',$website->admin_id))
         ->where('user_id', $request->user()->id)
         ->with(['admin', 'court', 'bookings' => fn ($q) => $q->orderBy('booking_date')->orderBy('start_time')])
         ->latest('created_at')
@@ -25,12 +38,13 @@ class SubscriptionController extends Controller
         return response()->json($subscriptions);
     }
 
-    return view('pages.my-subscriptions', compact('subscriptions'));
+    return view('pages.my-subscriptions', compact('subscriptions','website'));
 }
 
     // Return the supported subscription durations and discounts.
 public function create(Request $request)
 {
+    $website = $this->subscriptionWebsite($request);
     $durations = [
         ['days' => 7, 'discount' => 5],
         ['days' => 14, 'discount' => 10],
@@ -40,6 +54,7 @@ public function create(Request $request)
 
     $courts = Court::query()
         ->where('status', 'approved')
+        ->when($website, fn ($q) => $q->where('admin_id',$website->admin_id))
         ->with('sports')
         ->orderBy('name')
         ->get();
@@ -47,7 +62,7 @@ public function create(Request $request)
     $selectedCourtId = $request->integer('court_id');
 
     return view('pages.subscriptions', compact(
-        'durations', 'courts', 'selectedCourtId'
+        'durations', 'courts', 'selectedCourtId', 'website'
     ));
 }
 
@@ -69,7 +84,9 @@ private function scheduleRules(): array
 public function checkAvailability(Request $request, RecurringSubscriptionService $scheduler)
 {
     $validated = $request->validate($this->scheduleRules());
+    $website = $this->subscriptionWebsite($request);
     $court = Court::findOrFail($validated['court_id']);
+    if ($website) abort_unless((int) $court->admin_id === (int) $website->admin_id, 404);
     if ($court->status !== 'approved' || (float) $court->weekday_price <= 0) {
         throw \Illuminate\Validation\ValidationException::withMessages([
             'court_id' => 'This court is not currently available for subscriptions.',
@@ -82,10 +99,12 @@ public function checkAvailability(Request $request, RecurringSubscriptionService
 public function store(Request $request, RecurringSubscriptionService $scheduler)
 {
     $validated = $request->validate($this->scheduleRules());
+    $website = $this->subscriptionWebsite($request);
     $subscription = $scheduler->subscribe(
         (int) $request->user()->id,
         (int) $validated['court_id'],
-        $validated
+        $validated,
+        $website
     );
 
     if ($request->expectsJson()) {
@@ -95,7 +114,7 @@ public function store(Request $request, RecurringSubscriptionService $scheduler)
         ], 201);
     }
 
-    return redirect()->route('subscriptions.invoice', $subscription);
+    return redirect()->to(\App\Services\TenantFlow::url('subscriptions.invoice', $subscription, $website));
 }
 
 
@@ -263,7 +282,7 @@ public function destroy(Request $request, string $id)
             ]);
         }
 
-        return redirect()->route('courtbook.my-subscriptions')
+        return redirect()->to(\App\Services\TenantFlow::url('courtbook.my-subscriptions'))
             ->with('success', __('The subscription request was cancelled and its reserved times were released.'));
     });
 }

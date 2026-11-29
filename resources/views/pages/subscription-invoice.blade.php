@@ -1,4 +1,4 @@
-@extends('layouts.demo')
+@extends(isset($website) ? 'site-studio.transaction-layout' : 'layouts.demo')
 
 @section('title', __('Court subscription invoice'))
 @section('page', 'subscription-invoice')
@@ -51,7 +51,7 @@
 
 @section('content')
 <div class="wrap page gang-invoice">
-  <a class="invoice-back" href="{{ route('courtbook.my-subscriptions') }}"><span aria-hidden="true">→</span> {{ __('My subscriptions') }}</a>
+  <a class="invoice-back" href="{{ \App\Services\TenantFlow::url('courtbook.my-subscriptions') }}"><span aria-hidden="true">→</span> {{ __('My subscriptions') }}</a>
 
   <header class="invoice-hero">
     <span class="eyebrow">{{ __('Gang subscription') }}</span>
@@ -115,7 +115,7 @@
       <p class="invoice-paid"><span aria-hidden="true">✓</span> {{ __('Your subscription is paid and confirmed.') }}</p>
     @elseif ($subscription->status === 'pending')
       <div class="invoice-actions">
-        <form method="POST" action="{{ route('subscriptions.stripe.checkout', $subscription) }}">
+        <form method="POST" action="{{ \App\Services\TenantFlow::url('subscriptions.stripe.checkout', $subscription) }}">
           @csrf
           <button type="submit" class="invoice-pay-button">{{ __('Pay for your subscription') }} <span aria-hidden="true">←</span> {{ number_format($afterDiscount, 2) }} {{ __('JOD') }}</button>
         </form>
@@ -125,7 +125,7 @@
       <div class="invoice-alert" role="status" style="margin-top:1rem">{{ __('This subscription can no longer be paid.') }}</div>
     @endif
 
-    <a class="invoice-footer-link" href="{{ route('courtbook.my-subscriptions') }}">{{ __('Back to my subscriptions') }}</a>
+    <a class="invoice-footer-link" href="{{ \App\Services\TenantFlow::url('courtbook.my-subscriptions') }}">{{ __('Back to my subscriptions') }}</a>
   </section>
 </div>
 @endsection

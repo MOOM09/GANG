@@ -1,11 +1,11 @@
-@extends('layouts.demo')
+@extends(isset($website) ? 'site-studio.transaction-layout' : 'layouts.demo')
 
 @section('title', __('Game Payment'))
 @section('page', 'game-payment')
 
 @section('content')
     <div class="wrap page">
-        <a class="muted" href="{{ route('games.show', $game->id) }}">← {{ __('Back to game') }}</a>
+        <a class="muted" href="{{ \App\Services\TenantFlow::url('games.show', $game->id) }}">← {{ __('Back to game') }}</a>
 
         <header class="page-heading">
             <span class="eyebrow">{{ __('Secure checkout') }}</span>
@@ -25,19 +25,19 @@
                 </div>
             @endif
 
-            <form action="{{ route('games.payment.confirm', [$game->id, $payment->id]) }}" method="POST" class="stack">
+            <form action="{{ \App\Services\TenantFlow::url('games.payment.confirm', [$game->id, $payment->id]) }}" method="POST" class="stack">
                 @csrf
                 <input type="hidden" name="outcome" value="success">
                 <button type="submit" class="button">{{ __('Pay securely') }}</button>
             </form>
 
-            <form action="{{ route('games.payment.confirm', [$game->id, $payment->id]) }}" method="POST" class="stack">
+            <form action="{{ \App\Services\TenantFlow::url('games.payment.confirm', [$game->id, $payment->id]) }}" method="POST" class="stack">
                 @csrf
                 <input type="hidden" name="outcome" value="failure">
                 <button type="submit" class="button outline">{{ __('Simulate failed payment') }}</button>
             </form>
 
-            <form action="{{ route('games.payment.cancel', [$game->id, $payment->id]) }}" method="POST">
+            <form action="{{ \App\Services\TenantFlow::url('games.payment.cancel', [$game->id, $payment->id]) }}" method="POST">
                 @csrf
                 <button type="submit" class="button outline">{{ __('Cancel payment') }}</button>
             </form>

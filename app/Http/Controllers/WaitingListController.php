@@ -200,7 +200,7 @@ class WaitingListController extends Controller
             if ($occupied) {
                 throw ValidationException::withMessages(['waiting_list' => __('Slot is already booked.')]);
             }
-            $prices = app(BookingPricingService::class)->calculate($court, $date, $start, $end);
+            $prices = app(BookingPricingService::class)->individual($court, $date, $start, $end);
             $booking = Booking::create([
                 'court_id' => $court->id, 'user_id' => $request->user()->id,
                 'booking_type' => 'individual', 'booking_date' => $date,

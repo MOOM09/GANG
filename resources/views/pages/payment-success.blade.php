@@ -1,4 +1,9 @@
-@extends('layouts.demo')
+@php
+    $website = $booking->ownerWebsite;
+    if ($website && !$website->hasAccess()) $website = null;
+    if ($website) $website->fill(app(\App\Services\WebsiteDesign::class)->publicSnapshot($website)['settings']);
+@endphp
+@extends(isset($website) ? 'site-studio.transaction-layout' : 'layouts.demo')
 
 @section('title', __('Booking confirmed'))
 @section('page', 'payment-success')
@@ -52,7 +57,7 @@
             </div>
             <p class="payment-success-reference">{{ __('Payment reference') }}: {{ $payment->transaction_reference }}</p>
             <div class="payment-success-actions">
-                <a class="button" href="{{ route('courtbook.bookings') }}">{{ __('View my bookings') }}</a>
+                <a class="button" href="{{ (isset($website) ? route('gang.sites.bookings', $website->slug) : route('courtbook.bookings')) }}">{{ __('View my bookings') }}</a>
             </div>
         </dialog>
     </div>

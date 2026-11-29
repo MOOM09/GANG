@@ -15,15 +15,34 @@ use App\Services\CourtSlotAvailabilityService;
 use App\Services\StripeRefundService;
 class BookingController extends Controller
 {
+    private function bookingWebsite(Request $request): ?\App\Models\OwnerWebsite
+    {
+        $slug = $request->route('slug');
+        if ($slug === null) return null;
+        $site = \App\Models\OwnerWebsite::with('admin')->where('slug', $slug)->firstOrFail();
+        abort_unless($site->hasAccess() && in_array('booking', app(\App\Services\WebsiteDesign::class)->enabled($site, true), true), 404);
+        return $site;
+    }
+
     public function create(Request $request)
     {
+        $website = $this->bookingWebsite($request);
         $courts = Court::query()
             ->with('sports')
+            ->when($website, fn ($query) => $query->where('admin_id', $website->admin_id))
             ->where('status', 'approved')
             ->orderBy('name')
             ->get();
 
-        return view('pages.booking-create', compact('courts'));
+        if ($website) $website->fill(app(\App\Services\WebsiteDesign::class)->publicSnapshot($website)['settings']);
+        return view('pages.booking-create', compact('courts', 'website'));
+    }
+
+    public function siteAvailability(Request $request, string $slug, Court $court)
+    {
+        $website = $this->bookingWebsite($request);
+        abort_unless((int) $court->admin_id === (int) $website->admin_id && $court->status === 'approved', 404);
+        return $this->availability($request, $court);
     }
 
 public function index(Request $request)
@@ -94,9 +113,10 @@ public function index(Request $request)
     
 public function store(Request $request)
 {
+    $website = $this->bookingWebsite($request);
     $validated = $request->validate([
         'court_id' => ['required', 'integer', 'exists:courts,id'],
-        'booking_type' => ['required', 'in:individual,group,subscription'],
+        'booking_type' => ['required', $website ? 'in:individual' : 'in:individual,group,subscription'],
         'subscription_id' => [
             'required_if:booking_type,subscription',
             'nullable',
@@ -113,13 +133,19 @@ public function store(Request $request)
         ],
     ]);
 
-    $booking = DB::transaction(function () use ($request, $validated) 
+    $booking = DB::transaction(function () use ($request, $validated, $website)
     {
+        if ($website) {
+            $website = \App\Models\OwnerWebsite::whereKey($website->id)->lockForUpdate()->firstOrFail();
+            abort_unless($website->hasAccess() && in_array('booking', app(\App\Services\WebsiteDesign::class)->enabled($website, true), true), 404);
+        }
 
         $court = Court::query()
             ->whereKey($validated['court_id'])
             ->lockForUpdate()
             ->firstOrFail();
+
+        if ($website && (int) $court->admin_id !== (int) $website->admin_id) abort(404);
 
         if ($court->status !== 'approved') {
             throw ValidationException::withMessages([
@@ -208,15 +234,18 @@ public function store(Request $request)
             $status = 'confirmed';
         }
 
+        $pricing = app(BookingPricingService::class);
+        $priceMethod = $validated['booking_type'] === 'individual' ? 'individual' : 'calculate';
         $prices = $subscription
             ? ['total_price' => '0.00', 'deposit_amount' => '0.00']
-            : app(BookingPricingService::class)->calculate(
+            : $pricing->$priceMethod(
                 $court, $validated['booking_date'],
                 $validated['start_time'], $validated['end_time']
             );
 
         return Booking::create([
             'court_id' => $court->id,
+            'owner_website_id' => $website?->id,
             'user_id' => $request->user()->id,
             'subscription_id' => $subscription?->id,
             'booking_type' => $validated['booking_type'],
@@ -238,8 +267,7 @@ public function store(Request $request)
         }
 
         if ($booking->booking_type !== 'subscription') {
-            return redirect()
-                ->route('courtbook.payments.checkout', [$booking, 'deposit'])
+            return redirect()->to(\App\Services\TenantFlow::url('courtbook.payments.checkout', [$booking, 'deposit'], $website))
                 ->with('success', __('Booking details saved. Complete the deposit payment to confirm your booking.'));
         }
 
@@ -330,6 +358,20 @@ public function store(Request $request)
             }
         }
 
+        // The form's estimate uses exactly the same server prices as new bookings.
+        $pricing = app(BookingPricingService::class);
+        $discounts = [];
+        foreach ($availableSlots as &$slot) {
+            $day = $slot['booking_date'];
+            $discounts[$day] ??= app(\App\Services\WebsiteOffers::class)->percent($court,$day);
+            $slot['quotes'] = [];
+            foreach ($slot['end_times'] as $finish) {
+                if ($finish <= $slot['start_time']) continue;
+                $regular = $pricing->calculate($court,$day,$slot['start_time'],$finish);
+                $slot['quotes'][$finish] = ['regular'=>$regular,'individual'=>\App\Services\WebsiteOffers::discounted($regular,$discounts[$day])];
+            }
+        }
+        unset($slot);
         return response()->json([
             'court_id' => $court->id,
             'date' => $date,
@@ -428,8 +470,7 @@ public function cancel(Request $request, Booking $booking, StripeRefundService $
         return response()->json($cancelledBooking);
     }
 
-    return redirect()
-        ->route('courtbook.bookings')
+    return redirect()->to(\App\Services\TenantFlow::url('courtbook.bookings'))
         ->with('success', __('refunds.cancelled_message'));
 }
 

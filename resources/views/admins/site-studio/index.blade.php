@@ -563,6 +563,11 @@
 
     @else
 
+        <section class="admin-card studio-panel">
+            <h3>{{ __('AI Website Designer') }}</h3>
+            <p>{{ __('Chat with AI, manage features and pages, and restore previous designs.') }}</p>
+            <a class="admin-button" href="{{ route('admin.site-studio.designer.index') }}">{{ __('Open AI Website Designer') }}</a>
+        </section>
         {{-- =====================================
              Website Status
         ===================================== --}}
@@ -605,6 +610,7 @@
 
             <div class="studio-actions">
                 @if ($website->is_published)
+                    <form action="{{ route('admin.site-studio.publish') }}" method="POST">@csrf <button class="admin-button" type="submit">{{ __('Publish draft') }}</button></form>
                     <form
                         action="{{ route('admin.site-studio.unpublish') }}"
                         method="POST"
@@ -865,7 +871,7 @@
                     ></iframe>
 
                     <p class="studio-hint">
-                        {{ __('The published website updates when you save. Refresh the page to see the latest preview.') }}
+                        {{ __('Design and text changes are drafts until you publish again. Uploaded media and court availability remain live.') }}
                     </p>
                 </section>
 
@@ -875,7 +881,7 @@
                     <h3>{{ __('Subscription policy') }}</h3>
 
                     <p class="studio-hint">
-                        {{ __('The six-month free trial starts when you first publish. After that, the website costs 5 JOD per month. An administrator renews it after confirming payment. Online payment is currently unavailable.') }}
+                        {{ __('The three-month free trial starts when you first publish. After that, the website costs 10 JOD per month. Subscription renewal is confirmed manually by an administrator.') }}
                     </p>
                 </section>
             </div>

@@ -63,8 +63,8 @@ class StripeSubscriptionCheckoutService
                 'line_items[0][price_data][unit_amount]' => $amount,
                 'line_items[0][price_data][product_data][name]' => 'Gang subscription — '.$subscription->court->name,
                 'line_items[0][quantity]' => 1,
-                'success_url' => route('subscriptions.stripe.success', $subscription).'?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => route('subscriptions.invoice', $subscription).'?cancelled=1',
+                'success_url' => \App\Services\TenantFlow::url('subscriptions.stripe.success', $subscription).'?session_id={CHECKOUT_SESSION_ID}',
+                'cancel_url' => \App\Services\TenantFlow::url('subscriptions.invoice', $subscription).'?cancelled=1',
                 'expires_at' => now()->addMinutes(30)->timestamp,
             ]);
         if (!$response->successful() || !str_starts_with((string) $response->json('url'), 'https://checkout.stripe.com/')) {

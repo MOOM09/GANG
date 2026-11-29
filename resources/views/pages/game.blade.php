@@ -1,4 +1,4 @@
-@extends('layouts.demo')
+@extends(isset($website) ? 'site-studio.transaction-layout' : 'layouts.demo')
 
 @section('title', $game->title)
 @section('page', 'game')
@@ -20,7 +20,7 @@
     @endphp
 
     <div class="wrap page courts-page game-detail-page">
-        <a class="game-detail-back" href="{{ route('games.index') }}"><span aria-hidden="true">→</span> {{ __('Find games') }}</a>
+        <a class="game-detail-back" href="{{ \App\Services\TenantFlow::url('games.index') }}"><span aria-hidden="true">→</span> {{ __('Find games') }}</a>
 
         @if (session('success'))
             <div class="game-detail-alert game-detail-alert-success" role="status"><span aria-hidden="true">✓</span>{{ session('success') }}</div>
@@ -41,7 +41,7 @@
                 <p><span aria-hidden="true">⌖</span> {{ $game->court->name }} · {{ $game->court->address }}</p>
             </div>
 
-            @if (auth('admin')->check() && (int) $game->admin_id === (int) auth('admin')->id() && $game->joinedPlayers->count() === 0)
+            @if (!isset($website) && auth('admin')->check() && (int) $game->admin_id === (int) auth('admin')->id() && $game->joinedPlayers->count() === 0)
                 <a href="{{ route('admin.group-games.edit', $game->id) }}" class="button game-detail-edit">{{ __('Edit Game') }} <span aria-hidden="true">↗</span></a>
             @endif
         </header>
@@ -57,7 +57,7 @@
 
                     <div class="game-detail-court">
                         <div><span class="game-detail-eyebrow">{{ __('THE COURT') }}</span><strong>{{ $game->court->name }}</strong><span>{{ $game->court->address }}</span></div>
-                        <a class="game-detail-secondary" href="{{ route('courtbook.court', $game->court->id) }}">{{ __('View court') }} <span aria-hidden="true">↗</span></a>
+                        <a class="game-detail-secondary" href="{{ \App\Services\TenantFlow::url('courtbook.court', $game->court->id) }}">{{ __('View court') }} <span aria-hidden="true">↗</span></a>
                     </div>
 
                     <div class="game-detail-price-row">
@@ -72,24 +72,24 @@
                     </div>
 
                     <div class="game-detail-actions">
-                        @auth
+                        @auth('web')
                             @if ($participation && in_array($participation->status, ['joined', 'attended'], true))
                                 @if (in_array($game->status, ['open', 'full'], true))
-                                    <form action="{{ route('games.leave', $game->id) }}" method="POST">
+                                    <form action="{{ \App\Services\TenantFlow::url('games.leave', $game->id) }}" method="POST">
                                         @csrf
                                         <button type="submit" class="game-detail-leave">{{ __('Leave Game') }}</button>
                                     </form>
                                 @endif
                                 @if ($game->status === 'completed')
                                     <p class="game-detail-inline-note">{{ __('Your remaining player balance is due now.') }}</p>
-                                    <form action="{{ route('games.payment.balance', $game->id) }}" method="POST">
+                                    <form action="{{ \App\Services\TenantFlow::url('games.payment.balance', $game->id) }}" method="POST">
                                         @csrf
                                         <button type="submit" class="game-detail-primary">{{ __('Pay remaining balance') }} <span aria-hidden="true">←</span></button>
                                     </form>
                                 @endif
                             @elseif ($participation && $participation->status === 'pending' && $participation->payment_id)
-                                <a class="game-detail-primary" href="{{ route('games.payment.checkout', [$game->id, $participation->payment_id]) }}">{{ __('Continue payment') }} <span aria-hidden="true">←</span></a>
-                                <form action="{{ route('games.payment.cancel', [$game->id, $participation->payment_id]) }}" method="POST">
+                                <a class="game-detail-primary" href="{{ \App\Services\TenantFlow::url('games.payment.checkout', [$game->id, $participation->payment_id]) }}">{{ __('Continue payment') }} <span aria-hidden="true">←</span></a>
+                                <form action="{{ \App\Services\TenantFlow::url('games.payment.cancel', [$game->id, $participation->payment_id]) }}" method="POST">
     @csrf
     <button type="submit" class="game-detail-leave">
         {{ __('Cancel Payment') }}
@@ -98,7 +98,7 @@
                             @elseif ($offerInProgress)
                                 <p class="game-detail-inline-note">{{ __('A place is currently being offered to the next player on the waiting list.') }}</p>
                             @elseif ($game->status === 'open' && $game->reservedPlayers->count() < $game->max_players)
-                                <form action="{{ route('games.join', $game->id) }}" method="POST">
+                                <form action="{{ \App\Services\TenantFlow::url('games.join', $game->id) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="game-detail-primary">{{ __('Join Game') }} <span aria-hidden="true">←</span></button>
                                 </form>
@@ -106,7 +106,7 @@
                                 <p class="game-detail-inline-note">{{ __('This game is currently full.') }}</p>
                             @endif
                         @else
-                            <a class="game-detail-primary" href="{{ route('login') }}">{{ __('Log in') }} {{ __('to join this game.') }} <span aria-hidden="true">←</span></a>
+                            <a class="game-detail-primary" href="{{ (isset($website) ? route('gang.sites.login', ['slug'=>$website->slug, 'next'=>request()->getRequestUri()]) : route('login')) }}">{{ __('Log in') }} {{ __('to join this game.') }} <span aria-hidden="true">←</span></a>
                         @endauth
                     </div>
                 </section>

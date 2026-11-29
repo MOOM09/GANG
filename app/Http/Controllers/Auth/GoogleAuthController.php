@@ -9,20 +9,25 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Socialite\Facades\Socialite;
 use Throwable;
+use App\Services\TenantAuthFlow;
 
 class GoogleAuthController extends Controller
 {
     // Redirect player to Google
     public function redirect(): RedirectResponse
     {
+        request()->session()->forget('tenant_google_slug');
         return Socialite::driver('google')->redirect();
     }
 
     // Handle Google callback
     public function callback(Request $request): RedirectResponse
     {
+        $slug = $request->session()->pull('tenant_google_slug');
+        $website = is_string($slug) ? TenantAuthFlow::enter($request, $slug) : null;
+        $failure = fn () => $website ? redirect()->route('gang.sites.login', $website->slug) : redirect()->route('login');
         if ($request->has('error')) {
-            return redirect()->route('login')
+            return $failure()
                 ->withErrors([
                     'google' => 'Google sign-in was cancelled or denied.',
                 ]);
@@ -31,9 +36,9 @@ class GoogleAuthController extends Controller
         try {
             $googleUser = Socialite::driver('google')->user();
         } catch (Throwable $e) {
-            report($e);
+            \Illuminate\Support\Facades\Log::warning('Google OAuth failed',['exception'=>get_class($e)]);
 
-            return redirect()->route('login')
+            return $failure()
                 ->withErrors([
                     'google' => 'Google sign-in failed. Please try again.',
                 ]);
@@ -43,7 +48,7 @@ class GoogleAuthController extends Controller
         $email = $googleUser->getEmail();
 
         if (!$googleId || !$email) {
-            return redirect()->route('login')
+            return $failure()
                 ->withErrors([
                     'google' => 'Google did not provide the required account information.',
                 ]);
@@ -55,7 +60,7 @@ class GoogleAuthController extends Controller
         if (!$user) {
             // Do not automatically link an existing password account
             if (User::where('email', $email)->exists()) {
-                return redirect()->route('login')
+                return $failure()
                     ->withErrors([
                         'google' => 'This email already has a CourtBook account. Please log in with your password.',
                     ]);
@@ -73,7 +78,7 @@ class GoogleAuthController extends Controller
 
         // Never let suspended users bypass the restriction
         if ($user->status !== 'active') {
-            return redirect()->route('login')
+            return $failure()
                 ->withErrors([
                     'google' => 'Your account is suspended.',
                 ]);
@@ -84,6 +89,10 @@ class GoogleAuthController extends Controller
 
         $request->session()->regenerate();
 
+        if ($website) {
+            if (!$user->phone_verified_at) return redirect()->route('gang.sites.phone.verify', $website->slug);
+            return TenantAuthFlow::finish($request, $website);
+        }
         return redirect()->intended(route('courtbook.bookings'));
     }
 }
