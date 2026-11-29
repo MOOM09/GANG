@@ -26,7 +26,7 @@
         @include('pages.heading', [
             'eyebrow' => 'One more step',
             'heading' => 'Let’s verify your number',
-            'description' => 'Enter the code that reached your phone so we can get your Gang account ready.',
+            'description' => isset($website) ? 'Enter the code that reached your phone to verify your account.' : 'Enter the code that reached your phone so we can get your Gang account ready.',
         ])
 
         @if (session('success'))

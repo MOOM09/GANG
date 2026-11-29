@@ -21,13 +21,10 @@ class WebsiteDesignController extends Controller
     public function index(WebsiteDesign $design)
     {
         $site=$this->mine();
-        $enabled = $design->enabled($site);
         return view('admins.site-studio.designer',[
-            'analytics'=>in_array('analytics',$enabled,true) ? app(\App\Services\WebsiteAnalytics::class)->summary($site) : null,
-            'site'=>$site,'enabled'=>$enabled, 'catalog'=>\App\Models\Feature::orderBy('name')->get(),
+            'site'=>$site,
             'messages'=>$site->messages()->latest('id')->limit(30)->get()->reverse(),
-            'versions'=>$site->versions()->latest('id')->limit(30)->get(['id','label','created_at']),
-            'pages'=>$site->pages()->orderBy('slug')->get(), 'requests'=>$site->customRequests()->latest('id')->limit(30)->get(),
+            'versions'=>$site->versions()->latest('id')->limit(50)->get(),
         ]);
     }
 
@@ -43,7 +40,6 @@ class WebsiteDesignController extends Controller
                 $design->apply($locked,$result['changes']);
                 $locked->messages()->create(['role'=>'user','content'=>$prompt]);
                 $locked->messages()->create(['role'=>'assistant','content'=>$result['reply']]);
-                if (!empty($result['custom_request'])) $locked->customRequests()->firstOrCreate(['description'=>$result['custom_request'],'status'=>'pending']);
                 $locked->update(['ai_generated_at'=>now()]);
             });
         } catch (ValidationException $e) {
@@ -71,8 +67,8 @@ class WebsiteDesignController extends Controller
     public function features(Request $request, WebsiteDesign $design)
     {
         $data=$request->validate(['features'=>'nullable|array','features.*'=>['distinct',\Illuminate\Validation\Rule::in(WebsiteDesign::KEYS)]]);
-        $design->mutate($this->mine(),'Before feature changes',fn ($site)=>$design->setFeatures($site,$data['features']??[]));
-        return back()->with('success',__('Draft updated. Preview and publish when ready.'));
+        $this->mine();
+        return back()->with('success',__('All standard website features are always enabled.'));
     }
 
     public function savePage(Request $request, WebsiteDesign $design)
@@ -99,8 +95,6 @@ class WebsiteDesignController extends Controller
 
     public function requestFeature(Request $request)
     {
-        $data=$request->validate(['description'=>'required|string|min:5|max:2000']);
-        $this->mine()->customRequests()->firstOrCreate(['description'=>$data['description'],'status'=>'pending']);
-        return back()->with('success',__('Feature request submitted for review.'));
+        abort(404);
     }
 }

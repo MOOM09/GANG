@@ -14,7 +14,7 @@
 
             <header class="bookings-hero">
                 <div class="bookings-hero-copy">
-                    <span class="bookings-eyebrow"><span></span>{{ __('YOUR COURTBOOK') }}</span>
+                    <span class="bookings-eyebrow"><span></span>{{ isset($website) ? $website->name : __('YOUR COURTBOOK') }}</span>
                     <h1>{{ __('My Subscriptions') }}</h1>
                     <p>{{ __('Your court packages, playing hours and schedule in one place.') }}</p>
                 </div>
@@ -148,7 +148,7 @@
         @guest
             <section class="bookings-guest-card">
                 <span class="bookings-empty-mark" aria-hidden="true">⌁</span>
-                <span class="bookings-eyebrow">{{ __('COURTBOOK ACCOUNT') }}</span>
+                <span class="bookings-eyebrow">{{ isset($website) ? $website->name : __('COURTBOOK ACCOUNT') }}</span>
                 <h1>{{ __('Your subscriptions, all in one place.') }}</h1>
                 <p>{{ __('Log in to see your subscription packages and playing hours.') }}</p>
                 <a class="button" href="{{ (isset($website) ? route('gang.sites.login', ['slug'=>$website->slug, 'next'=>request()->getRequestUri()]) : route('login')) }}">{{ __('Log in') }}</a>

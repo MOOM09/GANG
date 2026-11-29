@@ -20,7 +20,9 @@
     .studio-top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; border-radius:14px; padding:12px 16px; }
     .studio-identity,.studio-actions,.studio-preview-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
     .studio-identity { min-width:0; }
-    .studio-brand { display:grid; place-items:center; border-radius:11px; width:42px; height:42px; flex:none; background:var(--admin-primary-light); color:var(--admin-primary-dark); font-weight:900; }
+    .studio-brand { display:grid; place-items:center; border-radius:11px; width:54px; height:54px; flex:none; padding:5px; box-sizing:border-box; background:#fff; border:1px solid var(--admin-border); }
+    .studio-brand img { display:block; width:100%; height:100%; min-width:0; object-fit:contain; }
+    .studio-brand:focus-visible { outline:2px solid var(--admin-primary); outline-offset:3px; }
     .studio-workspace .admin-button { min-height:36px; padding:7px 12px; font-size:12px; white-space:normal; }
     .studio-workspace .admin-button-outline { color:var(--admin-text); }
     .studio-workspace form { margin:0; }
@@ -32,6 +34,7 @@
     .studio-tab[aria-selected=true],.studio-device[aria-pressed=true] { background:var(--admin-primary-light); border-color:var(--admin-border); color:var(--admin-primary-dark); }
     .studio-pane { min-height:0; padding:14px; overflow:auto; }
     .studio-pane[hidden] { display:none !important; }
+    .studio-versions-pane { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; }
     .studio-pane.studio-chat-pane { flex:1; display:flex; flex-direction:column; padding:0; }
     .studio-conversation { flex:1; min-height:120px; overflow:auto; padding:14px; display:flex; flex-direction:column; gap:12px; }
     .studio-intro { padding:12px; border:1px solid var(--admin-border); background:var(--admin-background); border-radius:12px; display:grid; gap:8px; }
@@ -64,46 +67,136 @@
     .studio-workspace .studio-danger { color:var(--admin-danger); }
     .studio-error { border:1px solid var(--admin-danger); color:var(--admin-danger); padding:10px; border-radius:10px; font-size:12px; overflow-wrap:anywhere; }
     @media(max-width:950px) { .studio-body { grid-template-columns:minmax(250px,300px) minmax(0,1fr); } }
+    .studio-mobile-switch{display:none}
+    .owner-layout:has(.studio-workspace-page) .owner-content.studio-workspace-page{padding:0!important;width:100%;max-width:100%;min-width:0}
     @media(max-width:740px) { .studio-workspace { padding:10px; gap:10px; } .studio-body { grid-template-columns:1fr; height:auto; min-height:0; } .studio-tools { min-height:480px; max-height:640px; } .studio-stage { height:650px; } .studio-top { padding:10px; } .studio-actions { width:100%; } .studio-canvas { padding:6px; } }
+    @media(max-width:740px){
+        .studio-workspace{padding:8px;width:100%;box-sizing:border-box;gap:8px}
+        .studio-top{gap:10px;padding:10px;min-width:0}
+        .studio-identity{width:100%;gap:8px;flex-wrap:wrap}
+        .studio-identity>div{min-width:0;flex:1}
+        .studio-workspace h1{font-size:17px}
+        .studio-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:stretch}
+        .studio-actions>.admin-button,.studio-actions>form,.studio-actions>form>button{width:100%;min-width:0}
+        .studio-actions>.gang-language-toggle,.studio-actions>.gang-theme-toggle{justify-self:center}
+        .studio-workspace .admin-button{min-height:42px;line-height:1.4;padding:7px 9px}
+        .studio-mobile-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:5px;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-surface)}
+        .studio-mobile-switch button{font:inherit;font-size:13px;font-weight:700;min-height:44px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--admin-text);cursor:pointer}
+        .studio-mobile-switch button[aria-pressed=true]{background:var(--admin-primary-light);border-color:var(--admin-border);color:var(--admin-primary-dark)}
+        .studio-body{display:grid;grid-template-columns:minmax(0,1fr);height:auto;min-height:0;gap:8px}
+        .studio-tools{height:clamp(400px,68dvh,650px);min-height:0;max-height:none}
+        .studio-workspace.mobile-preview .studio-tools{display:none}
+        .studio-workspace:not(.mobile-preview) .studio-stage{display:none}
+        .studio-stage{height:clamp(420px,78dvh,850px)}
+        .studio-tabs{min-width:0;overflow-x:auto;flex-wrap:nowrap;padding-inline:6px;gap:3px}
+        .studio-tab{flex:none;padding:9px 8px;min-height:40px}
+        .studio-preview-bar{padding:8px;gap:6px}
+        .studio-preview-actions{min-width:0;gap:5px}
+        .studio-preview-actions [data-device=desktop]{display:none}
+        .studio-preview-actions [data-device=mobile]{display:none}
+        .studio-canvas{padding:4px;min-width:0}
+        .studio-preview{display:block;min-width:0;max-width:100%;width:100%}
+        .studio-conversation{min-height:0;padding:10px}
+        .studio-composer{padding:9px}
+        .studio-composer textarea{font-size:16px;max-height:95px}
+        .studio-compose-foot{flex-wrap:wrap}
+        .studio-compose-foot .admin-button{flex:1}
+    }
+    @media(min-width:741px){.studio-preview.is-mobile{flex:0 1 390px;max-width:100%;min-width:0}}
+    .studio-secondary-actions{display:contents}
+    .studio-menu-toggle{display:none}
+    .studio-menu-toggle svg{width:22px;height:22px;flex:none}
+    .studio-menu-toggle .studio-close-icon{display:none}
+    .studio-menu-toggle[aria-expanded=true] .studio-burger-icon{display:none}
+    .studio-menu-toggle[aria-expanded=true] .studio-close-icon{display:block}
+    @media(max-width:740px){
+        .studio-workspace{height:100vh;height:100dvh;min-height:420px;display:flex;flex-direction:column;gap:6px;padding:6px}
+        .studio-top{position:relative;flex:none;display:flex;flex-wrap:nowrap;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:12px;z-index:5}
+        .studio-identity{flex:1;min-width:0;width:auto;flex-wrap:nowrap;gap:6px;min-height:40px}
+        .studio-identity>.admin-button{display:none}
+        .studio-identity .studio-brand{display:grid;width:44px;height:44px;padding:4px}
+        .studio-identity h1{font-size:16px;line-height:1.3}
+        .studio-identity .studio-muted{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.4}
+        .studio-actions{display:flex;flex:0 0 auto;width:auto;flex-wrap:nowrap;gap:5px;align-items:center}
+        .studio-actions>.admin-button,.studio-actions>form{flex:1;min-width:0;width:auto}
+        .studio-actions>form>button{width:100%}
+        .studio-actions .admin-button{min-height:40px;font-size:12px;padding:5px 7px;line-height:1.35}
+        .studio-actions>.studio-menu-toggle{display:inline-flex;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;align-items:center;justify-content:center}
+        .studio-secondary-actions{display:none;position:absolute;inset-inline:7px;top:calc(100% + 4px);background:var(--admin-surface);border:1px solid var(--admin-border);border-radius:10px;padding:8px;box-shadow:0 8px 24px #0002;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:center;z-index:10}
+        .studio-secondary-actions.is-open{display:grid}
+        .studio-secondary-actions{max-height:calc(100dvh - 80px);overflow:auto;overscroll-behavior:contain;box-shadow:0 12px 36px #0003}
+        .studio-secondary-actions>.admin-button,.studio-secondary-actions>form,.studio-secondary-actions>form>button{width:100%;min-width:0}
+        .studio-secondary-actions>form{grid-column:1/-1}
+        .studio-secondary-actions>:is(.gang-language-toggle,.gang-theme-toggle){justify-self:center}
+        .studio-mobile-switch{flex:none;gap:4px;padding:3px;border-radius:10px}
+        .studio-mobile-switch button{min-height:38px;font-size:12px}
+        .studio-body{flex:1;min-height:0;height:auto;grid-template-rows:minmax(0,1fr);gap:0}
+        .studio-tools,.studio-stage{height:100%;min-height:0;max-height:none}
+        .studio-tools-heading{display:none}
+        .studio-tabs{padding:5px 5px 4px;gap:2px;flex:none}
+        .studio-tab{font-size:12px;padding:5px 7px;min-height:36px}
+        .studio-pane:not(.studio-chat-pane){flex:1;min-height:0;overflow:auto;padding:9px}
+        .studio-conversation{min-height:0;flex:1;gap:8px;padding:8px;overscroll-behavior:contain}
+        .studio-message{flex:none;max-width:95%}
+        .studio-bubble{padding:7px 10px;font-size:13px;line-height:1.5}
+        .studio-composer{padding:6px;gap:4px}
+        .studio-composer>label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+        .studio-compose-foot>.studio-muted{display:none}
+        .studio-composer textarea{min-height:54px;height:54px;max-height:90px;resize:none;font-size:16px;padding:7px}
+        .studio-compose-foot .admin-button{min-height:40px;width:100%}
+        .studio-canvas{padding:3px;min-height:0}
+        .studio-preview-bar{padding:5px 7px}
+        .studio-preview-actions .admin-button,.studio-device{min-height:34px;padding:5px 7px;font-size:11px}
+        .studio-error{max-height:72px;overflow:auto;flex:none}
+    }
 </style>
 @endpush
 @section('content')
 @php
     $ar = app()->isLocale('ar');
     $tr = fn ($en, $arabic) => $ar ? $arabic : $en;
-    $tabs = ['chat'=>$tr('Chat','المحادثة'), 'features'=>$tr('Features','الميزات'), 'pages'=>$tr('Pages','الصفحات'), 'versions'=>$tr('History','النسخ'), 'requests'=>$tr('Requests','الطلبات')];
-    $featureNames = ['offers'=>'العروض والخصومات','tournaments'=>'البطولات','chatbot'=>'مساعد الزبائن الذكي','notifications'=>'إشعارات الزبائن','favorites'=>'المفضلة','analytics'=>'تحليلات المالك','group_games'=>'المباريات الجماعية','subscriptions'=>'الاشتراكات الرياضية','booking'=>'الحجز والدفع الإلكتروني (Stripe)','gallery'=>'معرض الصور','contact'=>'التواصل','maps'=>'الموقع الجغرافي','reviews'=>'التقييمات'];
-    $examples = [$tr('Black background, neon green buttons, centered hero and compact cards.','خلفية سوداء وأزرار أخضر نيون وعنوان بالمنتصف وبطاقات ملاعب مدمجة.'), $tr('Make the courts page a list, and use rounded cards on the home page.','خلي الملاعب بقائمة عمودية وبطاقات الصفحة الرئيسية بحواف دائرية.'), $tr('Enable booking and reviews.','فعّل الحجز والتقييمات.')];
+    $examples = [$tr('Black background, neon green buttons, centered hero and compact cards.','خلفية سوداء وأزرار أخضر نيون وعنوان بالمنتصف وبطاقات ملاعب مدمجة.'), $tr('Make the courts page a list, and use rounded cards on the home page.','خلي الملاعب بقائمة عمودية وبطاقات الصفحة الرئيسية بحواف دائرية.'), $tr('Make the navbar transparent and sticky.','خلي شريط التنقل شفاف وثابت أثناء التمرير.'), $tr('Add an About us page.','ضيف صفحة من نحن.')];
 @endphp
 <div class="studio-workspace" id="studio-workspace">
     <header class="studio-top">
         <div class="studio-identity">
-            <a class="admin-button admin-button-outline" href="{{ route('admin.dashboard') }}">{{ $tr('Dashboard','لوحة الإدارة') }}</a>
-            <span class="studio-brand" aria-hidden="true">AI</span>
+            <a class="studio-brand" href="{{ route('admin.dashboard') }}" aria-label="{{ $tr('Back to dashboard','العودة إلى لوحة الإدارة') }}" title="{{ $tr('Back to dashboard','العودة إلى لوحة الإدارة') }}">
+                <img src="{{ asset('courtbook-assets/images/gang-logo.png') }}" alt="GANG" width="44" height="44">
+            </a>
             <div><h1>{{ $tr('Website Designer','مصمم المواقع') }}</h1><p class="studio-muted" dir="auto">{{ $site->name }}</p></div>
         </div>
         <div class="studio-actions">
-            <a class="admin-button admin-button-outline" href="{{ route('admin.site-studio.business.index') }}">{{ $tr('Manage features','إدارة الميزات') }}</a>
+            <button type="button" class="admin-button admin-button-outline studio-menu-toggle" aria-expanded="false" aria-controls="studio-secondary-actions" aria-label="{{ $tr('Workspace menu','قائمة المحرر') }}">
+                <svg class="studio-burger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <svg class="studio-close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+            <div class="studio-secondary-actions" id="studio-secondary-actions">
             <a class="admin-button admin-button-outline" href="{{ route('admin.site-studio.settings') }}">{{ $tr('Settings & images','الإعدادات والصور') }}</a>
             <x-language-toggle :icon="true" />
             <x-theme-toggle />
             @if($site->is_published)<a class="admin-button admin-button-outline" href="{{ route('gang.sites.show',$site->slug) }}" target="_blank" rel="noopener">{{ $tr('Live website','الموقع المنشور') }}</a>@endif
             <form action="{{ route('admin.site-studio.publish') }}" method="POST">@csrf<button class="admin-button" type="submit">{{ $tr('Publish draft','نشر المسودة') }}</button></form>
+            </div>
         </div>
     </header>
     @if($errors->any())<div class="studio-error" role="alert">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
+    <div class="studio-mobile-switch" aria-label="{{ $tr('Workspace view','عرض المحرر') }}">
+        <button type="button" data-mobile-view="tools" aria-pressed="true">{{ $tr('Chat','المحادثة') }}</button>
+        <button type="button" data-mobile-view="preview" aria-pressed="false">{{ $tr('Preview','المعاينة') }}</button>
+    </div>
     <div class="studio-body">
         <aside class="studio-tools" aria-label="{{ $tr('Website editing tools','أدوات تعديل الموقع') }}">
-            <div class="studio-tools-heading"><h2>{{ $tr('Design tools','أدوات التصميم') }}</h2><p class="studio-muted">{{ $tr('Changes stay in the draft until published.','التعديلات تبقى في المسودة حتى تنشرها.') }}</p></div>
-            <nav class="studio-tabs" role="tablist" aria-label="{{ $tr('Editing sections','أقسام التعديل') }}">
-                @foreach($tabs as $id=>$label)<button type="button" class="studio-tab" role="tab" id="studio-tab-{{ $id }}" aria-controls="studio-pane-{{ $id }}" aria-selected="{{ $id==='chat'?'true':'false' }}" tabindex="{{ $id==='chat'?'0':'-1' }}" data-studio-tab="{{ $id }}">{{ $label }}</button>@endforeach
-            </nav>
-            <section class="studio-pane studio-chat-pane" role="tabpanel" id="studio-pane-chat" aria-labelledby="studio-tab-chat">
+            <div class="studio-tools-heading"><h2>{{ $tr('Chat','المحادثة') }}</h2><p class="studio-muted">{{ $tr('Changes stay in the draft until published.','التعديلات تبقى في المسودة حتى تنشرها.') }}</p></div>
+            <div class="studio-tabs" role="tablist" aria-label="{{ $tr('Editing tools','أدوات التعديل') }}">
+                <button type="button" class="studio-tab" id="studio-tab-chat" role="tab" data-studio-tab="chat" aria-selected="true" aria-controls="studio-pane-chat">{{ $tr('Chat','المحادثة') }}</button>
+                <button type="button" class="studio-tab" id="studio-tab-versions" role="tab" data-studio-tab="versions" aria-selected="false" aria-controls="studio-pane-versions" tabindex="-1">{{ $tr('Version history','النسخ السابقة') }}</button>
+            </div>
+            <section class="studio-pane studio-chat-pane" id="studio-pane-chat" role="tabpanel" aria-labelledby="studio-tab-chat">
                 <div class="studio-conversation" id="studio-conversation" aria-label="{{ $tr('Conversation','المحادثة') }}">
                     @forelse($messages as $message)
                         <div class="studio-message {{ $message->role === 'user' ? 'user' : 'assistant' }}"><strong>{{ $message->role === 'user' ? $tr('You','أنت') : 'Gemini' }}</strong><div class="studio-bubble" dir="auto">{{ $message->content }}</div></div>
                     @empty
-                        <div class="studio-intro"><h3>{{ $tr('What shall we build?','شو بدك تعدّل بموقعك؟') }}</h3><p class="studio-muted">{{ $tr('Customize colors, typography, layouts and pages, or activate ready-made features.','خصص الألوان والخطوط وتوزيع الأقسام، أضف صفحات أو فعّل الميزات الجاهزة.') }}</p>@foreach($examples as $example)<button type="button" class="studio-example" data-example="{{ $example }}">{{ $example }}</button>@endforeach</div>
+                        <div class="studio-intro"><h3>{{ $tr('What shall we build?','شو بدك تعدّل بموقعك؟') }}</h3><p class="studio-muted">{{ $tr('Customize colors, typography, layouts and pages. Booking, payments, games, subscriptions, gallery, contact and the assistant are included automatically.','خصص الألوان والخطوط وتوزيع الأقسام والصفحات. الحجز والدفع والمباريات والاشتراكات والصور والتواصل والمساعد الذكي موجودة تلقائياً.') }}</p>@foreach($examples as $example)<button type="button" class="studio-example" data-example="{{ $example }}">{{ $example }}</button>@endforeach</div>
                     @endforelse
                 </div>
                 <form class="studio-composer" id="studio-prompt-form" method="POST" action="{{ route('admin.site-studio.designer.prompt') }}">@csrf
@@ -112,44 +205,22 @@
                     <div class="studio-compose-foot"><span class="studio-muted">{{ $tr('Draft only','تعديل المسودة فقط') }}</span><button class="admin-button" type="submit" id="studio-send" data-wait="{{ $tr('Generating…','جارٍ التوليد…') }}">{{ $tr('Send to AI','إرسال للذكاء الاصطناعي') }}</button></div>
                 </form>
             </section>
-            <section class="studio-pane" role="tabpanel" id="studio-pane-features" aria-labelledby="studio-tab-features" hidden>
-                <form class="studio-form" action="{{ route('admin.site-studio.designer.features') }}" method="POST">@csrf
-                    <h2>{{ $tr('Feature library','مكتبة الميزات') }}</h2><p class="studio-muted">{{ $tr('Booking includes GANG checkout. Disabling it does not cancel existing bookings.','الحجز يشمل الدفع عبر GANG. إيقافه لا يلغي الحجوزات الحالية.') }}</p>
-                    @foreach($catalog as $feature)<label class="studio-check"><input type="checkbox" name="features[]" value="{{ $feature->key }}" @checked(in_array($feature->key,$enabled,true))>{{ $ar ? ($featureNames[$feature->key] ?? __($feature->name)) : __($feature->name) }}</label>@endforeach
-                    <p class="studio-muted">{{ $tr('Booking payment gateway:','بوابة دفع الحجوزات:') }} {{ config('payments.gateway') === 'stripe' ? 'Stripe' : $tr('Demo / non-Stripe','تجريبي / غير Stripe') }}. {{ $tr('The central GANG account handles payments; no owner API key is needed.','الدفع بحساب GANG المركزي، ولا يحتاج المالك مفتاح API خاصاً.') }}</p>
-                    <button class="admin-button" type="submit">{{ $tr('Save features','حفظ الميزات') }}</button>
-                    <p class="studio-muted">{{ $tr('Group games open the existing GANG match and payment flow. Subscriptions use the facility-scoped form and central invoice.','المباريات الجماعية تفتح نظام المباريات والدفع الحالي في GANG. الاشتراكات تستخدم نموذجاً خاصاً بالمنشأة والفاتورة المركزية.') }}</p>
-                    <h3>{{ $tr('Not yet available','ميزات تحتاج تطوير') }}</h3><p class="studio-muted">{{ $tr('Customer AI assistant, custom discounts, tournaments and custom notifications. Request these from the Requests tab.','مساعد AI للزبائن، الخصومات المخصصة، البطولات والإشعارات المخصصة. اطلبها من تبويب الطلبات.') }}</p>
-                </form>
-                @if($analytics !== null)
-                    <div class="studio-stack" style="padding:16px">
-                        <h2>{{ $tr('Owner analytics','تحليلات الموقع') }}</h2>
-                        <p class="studio-muted">{{ $tr('All-time counts for this website only. Payments count successful records, not net revenue.','إحصاءات الموقع فقط منذ إنشائه. المدفوعات عدد العمليات الناجحة وليست صافي الإيرادات.') }}</p>
-                        @foreach(['bookings'=>$tr('Bookings','الحجوزات'),'confirmed'=>$tr('Confirmed / completed','مؤكدة أو مكتملة'),'subscriptions'=>$tr('Subscriptions','الاشتراكات'),'payments'=>$tr('Successful payment records','سجلات الدفع الناجحة'),'favorites'=>$tr('Saved courts','مرات حفظ الملاعب')] as $key=>$label)
-                            <div class="studio-entry"><span>{{ $label }}</span> <strong data-analytics-key="{{ $key }}">{{ $analytics[$key] }}</strong></div>
-                        @endforeach
-                    </div>
-                @endif
-            </section>
-            <section class="studio-pane" role="tabpanel" id="studio-pane-pages" aria-labelledby="studio-tab-pages" hidden>
-                <div class="studio-stack"><h2>{{ $tr('Website pages','صفحات الموقع') }}</h2>
-                    @foreach($pages as $page)
-                        <details class="studio-entry"><summary>{{ $page->title }}</summary><p class="studio-muted" dir="ltr">/{{ $page->slug }}</p><a class="admin-button admin-button-outline" href="{{ route('admin.site-studio.preview',$page->slug) }}" target="_blank" rel="noopener">{{ $tr('Preview page','معاينة الصفحة') }}</a>
-                            <form class="studio-form" method="POST" action="{{ route('admin.site-studio.designer.pages.save') }}">@csrf<input type="hidden" name="slug" value="{{ $page->slug }}"><label>{{ $tr('Title','العنوان') }}<input type="text" class="form-control" name="title" maxlength="120" value="{{ $page->title }}" required></label><label>{{ $tr('Content','المحتوى') }}<textarea name="body" class="form-control" rows="4" maxlength="5000" required>{{ $page->body }}</textarea></label><button class="admin-button" type="submit">{{ $tr('Save page','حفظ الصفحة') }}</button></form>
-                            <form method="POST" action="{{ route('admin.site-studio.designer.pages.delete',$page->id) }}">@csrf @method('DELETE')<button class="admin-button admin-button-outline studio-danger" type="submit">{{ $tr('Delete from draft','حذف من المسودة') }}</button></form>
-                        </details>
-                    @endforeach
-                    <details class="studio-entry" @if($pages->isEmpty()) open @endif><summary>{{ $tr('Add page','إضافة صفحة') }}</summary><form class="studio-form" method="POST" action="{{ route('admin.site-studio.designer.pages.save') }}">@csrf<label>{{ $tr('Slug','رابط الصفحة') }}<input class="form-control" type="text" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" maxlength="60" placeholder="about-us" dir="ltr" required></label><label>{{ $tr('Title','العنوان') }}<input class="form-control" type="text" name="title" maxlength="120" required></label><label>{{ $tr('Content','المحتوى') }}<textarea class="form-control" name="body" rows="4" maxlength="5000" required></textarea></label><button class="admin-button" type="submit">{{ $tr('Add page','إضافة صفحة') }}</button></form></details>
-                </div>
-            </section>
-            <section class="studio-pane" role="tabpanel" id="studio-pane-versions" aria-labelledby="studio-tab-versions" hidden>
-                <div class="studio-stack"><h2>{{ $tr('Version history','النسخ السابقة') }}</h2><p class="studio-muted">{{ $tr('Restore text, theme, pages and modules only, not media or bookings.','استعادة التصميم والنصوص والصفحات والميزات فقط، دون الصور والحجوزات.') }}</p>
-                    @forelse($versions as $version)<div class="studio-entry"><strong>#{{ $version->id }} — {{ __($version->label) }}</strong><time class="studio-muted" datetime="{{ $version->created_at->toIso8601String() }}">{{ $version->created_at }}</time><form method="POST" action="{{ route('admin.site-studio.designer.restore',$version->id) }}">@csrf<button class="admin-button admin-button-outline" type="submit">{{ $tr('Restore to draft','استعادة إلى المسودة') }}</button></form></div>@empty<p class="studio-muted">{{ $tr('No saved versions yet.','لا توجد نسخ محفوظة بعد.') }}</p>@endforelse
-                </div>
-            </section>
-            <section class="studio-pane" role="tabpanel" id="studio-pane-requests" aria-labelledby="studio-tab-requests" hidden>
-                <div class="studio-stack"><h2>{{ $tr('Custom feature requests','طلبات الميزات') }}</h2><p class="studio-muted">{{ $tr('New features must be developed and tested by GANG before activation.','الميزات الجديدة تحتاج تطوير واختبار من فريق GANG قبل التفعيل.') }}</p><form class="studio-form" method="POST" action="{{ route('admin.site-studio.designer.request') }}">@csrf<label>{{ $tr('Describe the feature','وصف الميزة') }}<textarea name="description" class="form-control" rows="4" minlength="5" maxlength="2000" required></textarea></label><button class="admin-button" type="submit">{{ $tr('Submit request','إرسال الطلب') }}</button></form>
-                    @foreach($requests as $item)<div class="studio-entry"><strong>{{ __($item->status) }}</strong><p dir="auto">{{ $item->description }}</p>@if($item->review_notes)<p class="studio-muted">{{ $item->review_notes }}</p>@endif</div>@endforeach
+            <section class="studio-pane studio-versions-pane" id="studio-pane-versions" role="tabpanel" aria-labelledby="studio-tab-versions" hidden>
+                <div class="studio-stack">
+                    <h2>{{ $tr('Version history','النسخ السابقة') }}</h2>
+                    <p class="studio-muted">{{ $tr('Restore a previous design to the draft. Publish when ready. Bookings, payments and uploaded images are not changed.','استعد تصميماً سابقاً إلى المسودة ثم انشره عند التأكد. الحجوزات والمدفوعات والصور المرفوعة لا تتغير.') }}</p>
+                    @forelse($versions as $version)
+                        <div class="studio-entry">
+                            <strong>#{{ $version->id }} — {{ __($version->label) }}</strong>
+                            <time class="studio-muted" datetime="{{ $version->created_at->toIso8601String() }}">{{ $version->created_at->format('Y-m-d H:i') }}</time>
+                            <form method="POST" action="{{ route('admin.site-studio.designer.restore',$version->id) }}">
+                                @csrf
+                                <button class="admin-button admin-button-outline" type="submit">{{ $tr('Restore to draft','استعادة النسخة') }}</button>
+                            </form>
+                        </div>
+                    @empty
+                        <p class="studio-muted">{{ $tr('No saved versions yet.','لا توجد نسخ محفوظة بعد.') }}</p>
+                    @endforelse
                 </div>
             </section>
         </aside>
@@ -158,7 +229,7 @@
             <div class="studio-canvas"><iframe name="studio-preview-frame" id="studio-preview" class="studio-preview" title="{{ $tr('Draft preview','معاينة المسودة') }}" src="{{ route('admin.site-studio.preview') }}" loading="eager"></iframe></div>
         </section>
     </div>
-    <noscript><p class="studio-muted">{{ $tr('Enable JavaScript to switch editing tabs and preview sizes.','فعّل JavaScript للتنقل بين أدوات التصميم وأحجام المعاينة.') }}</p></noscript>
+    <noscript><p class="studio-muted">{{ $tr('Enable JavaScript to switch between chat and preview sizes.','فعّل JavaScript للتنقل بين المحادثة والمعاينة.') }}</p></noscript>
 </div>
 @endsection
 @push('scripts')
@@ -166,41 +237,57 @@
 (() => {
     const root = document.getElementById('studio-workspace');
     if (!root) return;
-    const tabs = Array.from(root.querySelectorAll('[data-studio-tab]'));
-    const key = 'gang-studio-tab:{{ (int) $site->id }}';
-    function select(tab, focus = false) {
-        tabs.forEach(button => {
-            const active = button === tab;
-            button.setAttribute('aria-selected', String(active));
-            button.tabIndex = active ? 0 : -1;
-            document.getElementById(button.getAttribute('aria-controls')).hidden = !active;
-        });
-        if (focus) tab.focus();
-        try { sessionStorage.setItem(key, tab.dataset.studioTab); } catch (_) {}
-    }
-    tabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => select(tab));
-        tab.addEventListener('keydown', event => {
-            const rtl = document.documentElement.dir === 'rtl';
-            let next = index;
-            if (event.key === 'ArrowRight') next += rtl ? -1 : 1;
-            else if (event.key === 'ArrowLeft') next += rtl ? 1 : -1;
-            else if (event.key === 'Home') next = 0;
-            else if (event.key === 'End') next = tabs.length - 1;
-            else return;
-            event.preventDefault(); select(tabs[(next + tabs.length) % tabs.length], true);
-        });
+    const menuButton = root.querySelector('.studio-menu-toggle');
+    const secondaryActions = document.getElementById('studio-secondary-actions');
+    const setMenu = open => {
+        secondaryActions.classList.toggle('is-open', open);
+        menuButton.setAttribute('aria-expanded', String(open));
+    };
+    menuButton.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('click', event => {
+        if (!menuButton.contains(event.target) && !secondaryActions.contains(event.target)) setMenu(false);
     });
-    let saved = 'chat';
-    try { saved = sessionStorage.getItem(key) || 'chat'; } catch (_) {}
-    select(tabs.find(tab => tab.dataset.studioTab === saved) || tabs[0]);
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && menuButton.getAttribute('aria-expanded') === 'true') { setMenu(false); menuButton.focus(); }
+    });
+    secondaryActions.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMenu(false)));
+    window.matchMedia('(max-width: 740px)').addEventListener('change', () => setMenu(false));
     const prompt = document.getElementById('studio-prompt');
     root.querySelectorAll('[data-example]').forEach(button => button.addEventListener('click', () => { prompt.value = button.dataset.example; prompt.focus(); }));
     const conversation = document.getElementById('studio-conversation');
     conversation.scrollTop = conversation.scrollHeight;
+    const tabs = Array.from(root.querySelectorAll('[data-studio-tab]'));
+    const selectTab = tab => {
+        tabs.forEach(item => {
+            const active = item === tab;
+            item.setAttribute('aria-selected', String(active));
+            item.tabIndex = active ? 0 : -1;
+            document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+        });
+        if (tab.dataset.studioTab === 'chat') conversation.scrollTop = conversation.scrollHeight;
+    };
+    tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectTab(tab));
+        tab.addEventListener('keydown', event => {
+            const rtl = getComputedStyle(tab).direction === 'rtl';
+            let next;
+            if (event.key === 'Home') next = 0;
+            else if (event.key === 'End') next = tabs.length - 1;
+            else if (event.key === 'ArrowRight') next = (index + (rtl ? -1 : 1) + tabs.length) % tabs.length;
+            else if (event.key === 'ArrowLeft') next = (index + (rtl ? 1 : -1) + tabs.length) % tabs.length;
+            else return;
+            event.preventDefault();
+            selectTab(tabs[next]);
+            tabs[next].focus();
+        });
+    });
     document.getElementById('studio-prompt-form').addEventListener('submit', () => {
         const send = document.getElementById('studio-send'); send.disabled = true; send.textContent = send.dataset.wait;
     });
+    root.querySelectorAll('[data-mobile-view]').forEach(button => button.addEventListener('click', () => {
+        root.classList.toggle('mobile-preview', button.dataset.mobileView === 'preview');
+        root.querySelectorAll('[data-mobile-view]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    }));
     root.querySelectorAll('[data-device]').forEach(button => button.addEventListener('click', () => {
         root.querySelectorAll('[data-device]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
         document.getElementById('studio-preview').classList.toggle('is-mobile', button.dataset.device === 'mobile');

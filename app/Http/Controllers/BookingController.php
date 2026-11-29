@@ -11,6 +11,7 @@ use App\Models\Court;
 use App\Models\Subscription;
 use App\Events\BookingCancelled;
 use App\Services\BookingPricingService;
+use App\Services\BookingSmsService;
 use App\Services\CourtSlotAvailabilityService;
 use App\Services\StripeRefundService;
 class BookingController extends Controller
@@ -64,7 +65,7 @@ public function index(Request $request)
             ->pluck('total', 'booking_status');
 
         $upcomingCount = (clone $userBookings)
-            ->whereIn('booking_status', ['pending', 'confirmed'])
+            ->where('booking_status', 'confirmed')
             ->whereDate('booking_date', '>=', today())
             ->count();
 
@@ -267,8 +268,7 @@ public function store(Request $request)
         }
 
         if ($booking->booking_type !== 'subscription') {
-            return redirect()->to(\App\Services\TenantFlow::url('courtbook.payments.checkout', [$booking, 'deposit'], $website))
-                ->with('success', __('Booking details saved. Complete the deposit payment to confirm your booking.'));
+            return redirect()->to(\App\Services\TenantFlow::url('courtbook.payments.checkout', [$booking, 'deposit'], $website));
         }
 
         return response()->json($booking, 201);
@@ -452,9 +452,11 @@ public function cancel(Request $request, Booking $booking, StripeRefundService $
             $refunds->prepare($booking, $booking->refundWindowOpen());
         }
 
+        $wasConfirmed = $booking->booking_status === 'confirmed';
         $booking->update([
             'booking_status' => 'cancelled',
         ]);
+        app(BookingSmsService::class)->cancelled($booking, $wasConfirmed);
 
         return $booking->refresh();
     });

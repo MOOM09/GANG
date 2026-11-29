@@ -15,6 +15,8 @@ class WebsiteAppearance
         'hero'=>['split','center','image_first'],
         'cards'=>['grid','list','compact'],
         'navigation'=>['centered','stacked','split'],
+        'navbar_style'=>['solid','transparent','glass'],
+        'navbar_position'=>['sticky','static'],
         'footer'=>['columns','compact'],
         'spacing'=>['compact','normal','spacious'],
         'corners'=>['square','soft','round'],
@@ -109,7 +111,7 @@ class WebsiteAppearance
     {
         $style=self::clean($style);
         $classes=['site-custom'];
-        foreach (['hero','cards','navigation','footer','home_order','spacing','corners'] as $key) if (isset($style[$key])) $classes[]='site-'.$key.'-'.$style[$key];
+        foreach (['hero','cards','navigation','navbar_style','navbar_position','footer','home_order','spacing','corners'] as $key) if (isset($style[$key])) $classes[]='site-'.$key.'-'.$style[$key];
         if (array_intersect(self::COLORS,array_keys($style))) $classes[]='site-custom-palette';
         return implode(' ',$classes);
     }

@@ -11,7 +11,7 @@
 <div class="tenant-auth"><section class="tenant-auth-card">
     @php($register = $mode === 'register')
     <h1>{{ $register ? __('Register') : __('Log in') }}</h1>
-    <p>{{ app()->isLocale('ar') ? 'حساب واحد للحجز في جميع مواقع GANG.' : 'One account for booking across GANG websites.' }}</p>
+    <p>{{ $register ? (app()->isLocale('ar') ? 'أنشئ حسابك وابدأ حجز ملاعبك المفضلة.' : 'Create an account and start booking your favorite courts.') : (app()->isLocale('ar') ? 'أهلًا بعودتك إلى ' : 'Welcome back to ').$website->name }}</p>
     @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
     @if($errors->any())
         <div class="tenant-auth-error" role="alert">@foreach($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>
@@ -33,6 +33,7 @@
         @endif
         <button class="tenant-auth-submit" type="submit">{{ $register ? __('Register') : __('Log in') }}</button>
     </form>
+    <p style="margin:14px 0 0;font-size:12px;opacity:.8">{{ app()->isLocale('ar') ? 'الحسابات تُدار بواسطة مزوّد هوية مشترك. إذا كان لديك حساب سابق لدى المزوّد، يمكنك استخدام بيانات الدخول الحالية أو استعادة كلمة المرور.' : 'Accounts use a shared identity provider. If you already have an account with the provider, use your existing credentials or reset your password.' }}</p>
     @if(!$register)
         <a class="tenant-auth-switch" href="{{ route('gang.sites.password.request',$website->slug) }}">{{ __('Forgot your password?') }}</a>
     @endif

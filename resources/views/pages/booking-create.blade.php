@@ -130,7 +130,7 @@
                         src="{{ $selectedCourt?->thumbnailUrl() ?? asset('courtbook-assets/images/players.png') }}"
                         alt="" loading="eager">
                     <span class="booking-preview-shade"></span>
-                    <span class="booking-preview-label"><i></i>{{ __('GANG PICK') }}</span>
+                    <span class="booking-preview-label"><i></i>{{ isset($website) ? $website->name : __('GANG PICK') }}</span>
                     <div class="booking-preview-copy">
                         <span id="booking-preview-sport">{{ $selectedCourt?->sports?->name ?? __('Choose your sport') }}</span>
                         <strong id="booking-preview-court">{{ $selectedCourt?->name ?? __('Your court goes here') }}</strong>

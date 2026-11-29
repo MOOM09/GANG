@@ -40,7 +40,10 @@ class RegisteredUserController extends Controller
     'unique:users,phone',
 ],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-        ]);
+        ], \App\Services\TenantFlow::website() ? [
+            'email.unique' => app()->isLocale('ar') ? 'يرجى تسجيل الدخول بهذا البريد أو استعادة كلمة المرور.' : 'Please sign in with this email or reset your password.',
+            'phone.unique' => app()->isLocale('ar') ? 'يرجى استخدام حسابك الحالي أو رقم هاتف آخر.' : 'Please use your existing account or another phone number.',
+        ] : []);
 
         $user = User::create([
             'name' => $request->name,

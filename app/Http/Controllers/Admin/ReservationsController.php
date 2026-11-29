@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Court;
 use App\Models\Payment;
 use App\Events\BookingCancelled;
+use App\Services\BookingSmsService;
 use App\Support\DashboardList;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -68,6 +69,11 @@ class ReservationsController extends Controller
             return redirect()->back()->with('error', __('Only pending reservations can be confirmed.'));
         }
 
+        // Individual bookings are confirmed by the verified payment flow, not by hand.
+        if ($reservation->booking_type === 'individual' && $reservation->subscription_id === null) {
+            return redirect()->back()->with('error', __('Payment is required to confirm this booking.'));
+        }
+
         if ($reservation->groupGame) {
             $playerIds = DB::table('game_players')->where('group_game_id', $reservation->groupGame->id)->select('id');
             $paidDeposits = (float) Payment::whereIn('game_player_id', $playerIds)
@@ -106,7 +112,9 @@ class ReservationsController extends Controller
             if (in_array($locked->booking_status, ['cancelled', 'completed'], true)) {
                 return null;
             }
+            $wasConfirmed = $locked->booking_status === 'confirmed';
             $locked->update(['booking_status' => 'cancelled']);
+            app(BookingSmsService::class)->cancelled($locked, $wasConfirmed);
             $game = $locked->groupGame;
             if ($game) {
                 $game->update(['status' => 'cancelled']);

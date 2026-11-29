@@ -66,6 +66,23 @@ request()->route()?->getName() ?? '',
                 </button>
             @endauth
 
+            <details class="player-mobile-account">
+                <summary aria-label="{{ __('Profile') }}">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+                    <span aria-hidden="true">⌄</span>
+                </summary>
+                <div class="player-mobile-account-panel">
+                    @guest('web')
+                        <a href="{{ route('login') }}">{{ __('Login') }}</a>
+                        <a href="{{ route('register') }}">{{ __('Register') }}</a>
+                    @endguest
+                    @auth('web')
+                        <a href="{{ route('courtbook.profile') }}">{{ __('Profile') }}</a>
+                        <button type="button" data-logout-open aria-haspopup="dialog" aria-controls="gang-logout-dialog">{{ __('Logout') }}</button>
+                    @endauth
+                </div>
+            </details>
+
             <x-language-toggle :icon="true" />
             <x-theme-toggle />
         </div>

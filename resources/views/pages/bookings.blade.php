@@ -60,7 +60,7 @@
                     <div class="booking-section-heading">
                         <div>
                             <span class="bookings-eyebrow"><span></span>{{ __('ON THE SCHEDULE') }}</span>
-                            <h2 id="active-bookings-title">{{ __('Active bookings') }}</h2>
+                            <h2 id="active-bookings-title">{{ __('Bookings and payment requests') }}</h2>
                         </div>
                         <span class="booking-section-count">{{ $bookings->total() }} {{ __('bookings') }}</span>
                     </div>
@@ -72,7 +72,7 @@
                                     <div class="booking-pass-topline">
                                         <span class="booking-sport-label">{{ $booking->court?->sports?->name ?? __('Court booking') }}</span>
                                         <span class="booking-status booking-status-{{ $booking->booking_status }}">
-                                            <span></span>{{ __(ucfirst($booking->booking_status)) }}
+                                            <span></span>{{ $booking->booking_status === 'pending' ? __('Pending payment') : __(ucfirst($booking->booking_status)) }}
                                         </span>
                                     </div>
                                     <h3>{{ $booking->court?->name ?? __('Court unavailable') }}</h3>
@@ -99,7 +99,7 @@
 @if ($booking->booking_status === 'pending')
     <a class="booking-pass-action"
        href="{{ route('courtbook.payments.checkout', [$booking, 'deposit']) }}">
-        {{ __('Continue payment') }}
+        {{ __('Pay to confirm booking') }}
     </a>
 
 @elseif ($booking->booking_status === 'completed')

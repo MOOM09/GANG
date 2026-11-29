@@ -17,14 +17,10 @@ class WebsiteBusinessController extends Controller
         if ($feature) abort_unless(in_array($feature,app(WebsiteDesign::class)->enabled($site),true),404);
         return $site;
     }
-    public function index(WebsiteBusinessFeatures $features)
+    public function index()
     {
-        $site=$this->mine();
-        $enabled=app(WebsiteDesign::class)->enabled($site);
-        return view('admins.site-studio.business',['site'=>$site,'enabled'=>$enabled,'courts'=>$features->courts($site)->orderBy('name')->get(),
-            'offers'=>$features->offers($site)->latest('o.id')->paginate(15,['*'],'offers_page'),
-            'tournaments'=>$features->tournaments($site)->latest('t.id')->paginate(15,['*'],'tournaments_page'),
-            'customers'=>$features->customers($site)->orderBy('name')->limit(250)->get(['id','name','email'])]);
+        $this->mine();
+        return redirect()->route('admin.site-studio.designer.index');
     }
     public function offer(Request $request, WebsiteBusinessFeatures $features)
     {
@@ -37,7 +33,7 @@ class WebsiteBusinessController extends Controller
     }
     public function removeOffer(int $offer)
     {
-        $site=$this->mine();
+        $site=$this->mine('offers');
         abort_unless(DB::table('owner_website_offers')->where('owner_website_id',$site->id)->where('id',$offer)->delete(),404);
         return back()->with('success',__('Offer removed. Existing bookings are unchanged.'));
     }
@@ -53,7 +49,7 @@ class WebsiteBusinessController extends Controller
     }
     public function cancelTournament(int $tournament)
     {
-        $site=$this->mine();
+        $site=$this->mine('tournaments');
         $row=DB::table('owner_website_tournaments')->where('owner_website_id',$site->id)->where('id',$tournament);
         abort_unless($row->exists(),404);
         $row->update(['cancelled'=>true,'updated_at'=>now()]);
@@ -61,7 +57,7 @@ class WebsiteBusinessController extends Controller
     }
     public function entrants(int $tournament)
     {
-        $site=$this->mine();
+        $site=$this->mine('tournaments');
         $event=DB::table('owner_website_tournaments')->where('owner_website_id',$site->id)->where('id',$tournament)->first();
         abort_unless($event,404);
         $players=DB::table('owner_website_tournament_entries as e')->join('users as u','u.id','=','e.user_id')->where('e.tournament_id',$event->id)->select('u.name','e.created_at')->paginate(30);

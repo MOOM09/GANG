@@ -38,7 +38,7 @@
                     </div>
 
                     <div class="visa-card-preview" aria-label="{{ __('Card preview') }}">
-                        <div class="visa-card-top"><span>GANG</span><span class="visa-card-type">{{ __('CREDIT') }}</span></div>
+                        <div class="visa-card-top"><span>{{ $website->name ?? 'GANG' }}</span><span class="visa-card-type">{{ __('CREDIT') }}</span></div>
                         <div class="visa-card-chip" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
                         <span class="visa-card-number" id="preview-card-number">•••• &nbsp;•••• &nbsp;•••• &nbsp;••••</span>
                         <div class="visa-card-bottom">

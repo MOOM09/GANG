@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use App\Services\BookingSmsService;
 use App\Services\StripeBookingPaymentService;
 
 class PaymentController extends Controller
@@ -233,6 +234,7 @@ class PaymentController extends Controller
                 'booking_status' => 'confirmed',
                 'confirmed_at' => now(),
             ]);
+            app(BookingSmsService::class)->confirmed($lockedBooking);
         }
     }
 

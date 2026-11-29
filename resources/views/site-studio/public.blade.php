@@ -3,15 +3,10 @@
 <head><x-theme-head :interactive="false" />
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ $website->tagline ?: __('Courts and sports on Gang') }}">
-    <title>{{ $website->name }} | Gang</title>
+    <meta name="description" content="{{ $website->tagline ?: (app()->isLocale('ar') ? 'ملاعب وتجارب رياضية' : 'Courts and sports') }}">
+    <title>{{ $website->name }}</title>
     <style>
-        :root{--bg:light-dark(#fff, var(--night-canvas));--layer:light-dark(#f3f8f5, var(--night-panel));--ink:light-dark(#193128, var(--night-ink));--muted:light-dark(#556a60, var(--night-muted));--line:light-dark(#dcebe2, var(--night-line));--accent:light-dark(#176b4d, #216745);--accent-ink:#fff;--tint:light-dark(#ecf8f0, var(--night-raised));--glow:light-dark(#bee8cd, var(--night-brand))}
-        .theme-forest{--bg:light-dark(#fff, var(--night-canvas));--layer:light-dark(#f1faf5, var(--night-panel));--ink:light-dark(#193128, var(--night-ink));--muted:light-dark(#51685b, var(--night-muted));--line:light-dark(#d6e9dc, var(--night-line));--accent:light-dark(#176b4d, #216745);--accent-ink:#fff;--tint:light-dark(#e8f7ee, var(--night-raised));--glow:light-dark(#b5e6c6, var(--night-brand))}
-        .theme-sand{--bg:light-dark(#fff, var(--night-canvas));--layer:light-dark(#fdf7ee, var(--night-panel));--ink:light-dark(#372d22, var(--night-ink));--muted:light-dark(#716354, var(--night-muted));--line:light-dark(#ebdec9, var(--night-line));--accent:light-dark(#98601e, #85502e);--accent-ink:#fff;--tint:light-dark(#fff3df, var(--night-raised));--glow:light-dark(#efd3a7, var(--night-brand))}
-        .theme-ocean{--bg:light-dark(#fff, var(--night-canvas));--layer:light-dark(#f2f6fd, var(--night-panel));--ink:light-dark(#182c49, var(--night-ink));--muted:light-dark(#586a83, var(--night-muted));--line:light-dark(#dbe3f0, var(--night-line));--accent:light-dark(#193f79, #315a83);--accent-ink:#fff;--tint:light-dark(#eaf1fb, var(--night-raised));--glow:light-dark(#bdd0eb, var(--night-brand))}
-        .theme-orange{--bg:light-dark(#fff, var(--night-canvas));--layer:light-dark(#fff5ed, var(--night-panel));--ink:light-dark(#332a25, var(--night-ink));--muted:light-dark(#726159, var(--night-muted));--line:light-dark(#f4dfcf, var(--night-line));--accent:light-dark(#c8520d, #85502e);--accent-ink:#fff;--tint:light-dark(#fff0e4, var(--night-raised));--glow:light-dark(#f8cba7, var(--night-brand))}
-        .theme-midnight{--bg:light-dark(#fff, var(--night-canvas));--layer:light-dark(#f4f5f7, var(--night-panel));--ink:light-dark(#232c39, var(--night-ink));--muted:light-dark(#5f6c7c, var(--night-muted));--line:light-dark(#dfe3e9, var(--night-line));--accent:light-dark(#344255, #315a83);--accent-ink:#fff;--tint:light-dark(#eef1f5, var(--night-raised));--glow:light-dark(#cbd3de, var(--night-brand))}
+        @include('site-studio.site-palette')
         *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.75}
         a{text-decoration:none;color:inherit}.wrap{width:min(1120px,92%);margin:auto}.top{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:10}
         .top-inner{min-height:78px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:18px}
@@ -37,6 +32,7 @@
         @media(max-width:900px){.hero-layout{grid-template-columns:1fr;gap:26px}.hero-photo{min-height:310px}.hero-photo img{min-height:310px;max-height:450px}.foot-grid{grid-template-columns:1fr 1fr}.foot-grid>div:first-child{grid-column:span 2}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.court-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
         @media(max-width:600px){.hero-layout{gap:20px}.hero-photo{min-height:240px;border-radius:18px}.hero-photo img{min-height:240px;max-height:340px}.foot-grid{grid-template-columns:1fr}.foot-grid>div:first-child{grid-column:auto}.location-card{padding:22px}.hero{padding:72px 0}.top-inner{grid-template-columns:minmax(0,1fr);justify-items:center;padding:12px 0;gap:10px}.brand,.nav{grid-column:1;justify-self:center}.nav{gap:18px;font-size:13px}.brand{font-size:18px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery img{height:154px}.court-grid{grid-template-columns:1fr}}
         @include('site-studio.appearance-css')
+        @include('site-studio.responsive-css')
     </style>
     <link rel="stylesheet" href="{{ asset('assets/css/language.css') }}">
 </head>
@@ -46,24 +42,7 @@
         $courtsUrl = $public ? route('gang.sites.courts', $website->slug, false) : route('admin.site-studio.preview', ['screen'=>'courts'], false);
         $tr = fn ($en, $ar) => app()->isLocale('ar') ? $ar : $en;
     @endphp
-    <header class="top"><div class="wrap top-inner">
-        <a class="brand" href="{{ $public ? route('gang.sites.show', $website->slug, false) : route('admin.site-studio.preview', [], false) }}">
-            @if($website->logo_path)<img class="logo" alt="{{ __('Logo for :name', ['name' => $website->name]) }}" src="{{ '/storage/' . ltrim($website->logo_path, '/') }}">@else<span class="brand-symbol">G</span>@endif
-            <span>{{ $website->name }}</span>
-        </a>
-        <nav class="nav"><a href="{{ $homeUrl }}">{{ $tr('Home','الرئيسية') }}</a><a href="{{ $courtsUrl }}">{{ $tr('Courts','الملاعب') }}</a>@if($public && in_array('booking',$features,true))<a href="{{ route('gang.sites.book',$website->slug,false) }}">{{ __('Book now') }}</a>@endif @if($public)<a href="{{ route('gang.sites.bookings',$website->slug,false) }}">{{ __('My bookings') }}</a>@endif @if($public && in_array('favorites',$features,true))<a href="{{ route('gang.sites.favorites',$website->slug,false) }}">{{ $tr('Favorites','المفضلة') }}</a>@endif @if(in_array('contact', $features, true))<a href="#contact">{{ __('Contact us') }}</a>@endif @if(in_array('group_games',$features,true))<a href="{{ $public ? route('gang.sites.games',$website->slug,false) : route('admin.site-studio.preview',['screen'=>'games'],false) }}">{{ $tr('Group games','المباريات الجماعية') }}</a>@endif @if(in_array('subscriptions',$features,true))<a href="{{ $public ? route('gang.sites.subscriptions',$website->slug,false) : route('admin.site-studio.preview',['screen'=>'subscriptions'],false) }}">{{ $tr('Subscriptions','الاشتراكات') }}</a>@endif @foreach($pages as $extraPage)<a href="{{ $public ? route('gang.sites.page', [$website->slug, $extraPage['slug']], false) : route('admin.site-studio.preview', $extraPage['slug'], false) }}">{{ $extraPage['title'] }}</a>@endforeach @if($website->maps_url && in_array('maps', $features, true))<a href="#location">{{ __('Our location') }}</a>@endif @if($public)
-            @if($userId)
-                <form method="POST" action="{{ route('gang.sites.logout',$website->slug,false) }}">@csrf<button class="btn btn-outline" type="submit">{{ $tr('Log out','تسجيل الخروج') }}</button></form>
-            @else
-                <a href="{{ route('gang.sites.login',['slug'=>$website->slug,'next'=>request()->getRequestUri()],false) }}">{{ $tr('Log in','تسجيل الدخول') }}</a>
-                <a class="btn" href="{{ route('gang.sites.register',$website->slug,false) }}">{{ $tr('Register','إنشاء حساب') }}</a>
-            @endif
-        @endif
-        @if($public)
-            @include('site-studio.business-nav',['siteFeatures'=>$features])
-        @endif
-        <x-language-toggle /></nav>
-    </div></header>
+    @include('site-studio.site-header')
     <main id="home" class="{{ $screen === 'home' && !$page ? 'home-flow' : '' }}">
         @if($screen === 'favorites')
             <section class="sport-section"><div class="wrap"><h2>{{ $tr('Favorite courts','ملاعبي المفضلة') }}</h2><div class="court-grid">
@@ -129,12 +108,12 @@
             <section class="sport-section"><div class="wrap"><span class="kicker">{{ $website->name }}</span><h2>{{ $tr('Explore our courts','استكشف ملاعبنا') }}</h2><p>{{ $tr('Choose a sport and find your next court.','اختر رياضتك وملعبك القادم.') }}</p></div></section>
         @else
         <section class="hero"><div class="wrap hero-layout"><div class="hero-copy">
-            <span class="eyebrow">{{ __('GANG · SPORT EXPERIENCES') }}</span>
+            <span class="eyebrow">{{ $tr('SPORT EXPERIENCES','تجارب رياضية') }}</span>
             <h1>{{ $website->name }}</h1>
             <p>{{ $website->tagline ?: __('Your new place for sports, excitement, and a challenge.') }}</p>
             @if($website->intro)<p>{{ $website->intro }}</p>@endif
             <div class="hero-cta"><a class="btn" href="{{ $courtsUrl }}">{{ __('Explore our sports') }}</a>@if(in_array('booking', $features, true))<a class="btn btn-outline" href="{{ $public ? route('gang.sites.book', $website->slug, false) : '#sports' }}">{{ __('Book now') }}</a>@endif</div>
-            <div class="stats"><span class="stat"><b>{{ $sections->count() }}</b> {{ __('sports') }}</span><span class="stat">{{ __('Secure booking through Gang') }}</span></div>
+            <div class="stats"><span class="stat"><b>{{ $sections->count() }}</b> {{ __('sports') }}</span><span class="stat">{{ $tr('Secure booking','حجز آمن') }}</span></div>
         </div>
         <div class="hero-photo">
             @if($website->hero_image_path)
@@ -167,7 +146,7 @@
                                 <p>★ {{ number_format($court->reviews_avg_rating, 1) }} / 5 ({{ $court->reviews_count }})</p>
                             @endif
                             @if(in_array('booking', $features, true))
-                                <a class="btn" href="{{ $public ? route('gang.sites.book', ['slug' => $website->slug, 'court_id' => $court->id], false) : '#sports' }}" aria-label="{{ __('Book :court through Gang', ['court' => $court->name]) }}">{{ __('Book now') }}</a>
+                                <a class="btn" href="{{ $public ? route('gang.sites.book', ['slug' => $website->slug, 'court_id' => $court->id], false) : '#sports' }}" aria-label="{{ __('Book now').' — '.$court->name }}">{{ __('Book now') }}</a>
                             @endif
                         </article>
                     @endforeach
@@ -185,7 +164,7 @@
     </main>
     <footer class="site-footer" id="contact"><div class="wrap">
         <div class="foot-grid">
-            <div><h3>{{ $website->name }}</h3><p>{{ $website->tagline ?: __('Your place for sports and a challenge.') }}</p><p style="margin-top:14px">{{ __('Bookings are managed through Gang. The information below comes from the facility owner.') }}</p></div>
+            <div><h3>{{ $website->name }}</h3><p>{{ $website->tagline ?: __('Your place for sports and a challenge.') }}</p></div>
             @if(in_array('contact', $features, true))<div><h4>{{ __('Contact us') }}</h4><div class="footer-links">
                 @if($website->admin?->name)<span>👤 {{ $website->admin->name }}</span>@endif
                 @if($website->admin?->email)<a href="mailto:{{ $website->admin->email }}">✉️ {{ $website->admin->email }}</a>@endif
@@ -193,11 +172,17 @@
             </div></div>@endif
             <div><h4>{{ __('Useful links') }}</h4><div class="footer-links">
                 <a href="{{ $courtsUrl }}">{{ __('Sports and courts') }}</a>
+                @foreach($pages as $extraPage)
+                    <a href="{{ $public ? route('gang.sites.page', [$website->slug, $extraPage['slug']], false) : route('admin.site-studio.preview', $extraPage['slug'], false) }}">{{ $extraPage['title'] }}</a>
+                @endforeach
+                @if($public)
+                    @include('site-studio.business-nav',['siteFeatures'=>$features])
+                @endif
                 @if($website->maps_url && in_array('maps', $features, true))<a href="{{ $website->maps_url }}" target="_blank" rel="noopener noreferrer">{{ __('📍 Facility location in Google Maps') }}</a>@endif
                 @if(in_array('booking', $features, true))<a href="{{ $public ? route('gang.sites.book', $website->slug, false) : '#sports' }}">{{ __('Book now') }}</a>@endif
             </div></div>
         </div>
-        <div class="footer-bottom"><span>© {{ date('Y') }} {{ $website->name }} {{ __('· All rights reserved') }}</span><span>{{ __('Made for the sports community by Gang') }}</span></div>
+        <div class="footer-bottom"><span>© {{ date('Y') }} {{ $website->name }} {{ __('· All rights reserved') }}</span></div>
     </div></footer>
 </body>
 </html>

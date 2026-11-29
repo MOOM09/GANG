@@ -54,7 +54,7 @@ class GangSiteStudioController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'tagline' => ['nullable', 'string', 'max:180'],
             'intro' => ['nullable', 'string', 'max:1600'],
-            'theme' => ['required', Rule::in(GangSiteBuilder::THEMES)],
+            'theme' => ['sometimes', 'required', Rule::in(GangSiteBuilder::THEMES)],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'hero_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:6144'],
             'maps_url' => ['nullable', 'string', 'url', 'max:2048'],
@@ -65,7 +65,7 @@ class GangSiteStudioController extends Controller
                 'admin_id' => auth('admin')->id(), 'name' => $data['name'],
                 'slug' => $builder->uniqueSlug($data['name']),
                 'tagline' => $data['tagline'] ?? '', 'intro' => $data['intro'] ?? '',
-                'theme' => $data['theme'], 'maps_url' => $data['maps_url'] ?? null, 'is_active' => true, 'is_published' => false,
+                'theme' => $data['theme'] ?? 'forest', 'maps_url' => $data['maps_url'] ?? null, 'is_active' => true, 'is_published' => false,
             ]);
             $builder->syncSections($website);
             return $website;
@@ -86,7 +86,7 @@ class GangSiteStudioController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'tagline' => ['nullable', 'string', 'max:180'],
             'intro' => ['nullable', 'string', 'max:1600'],
-            'theme' => ['required', Rule::in(GangSiteBuilder::THEMES)],
+            'theme' => ['sometimes', 'required', Rule::in(GangSiteBuilder::THEMES)],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
             'hero_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:6144'],
             'maps_url' => ['nullable', 'string', 'url', 'max:2048'],

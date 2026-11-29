@@ -12,15 +12,14 @@ use Illuminate\Validation\Rule;
 /** Tenant-scoped, validated design state. Never runs AI-provided code. */
 class WebsiteDesign
 {
-    public const DEFAULTS = ['booking','gallery','contact','maps'];
-    public const KEYS = ['booking','gallery','contact','maps','reviews','group_games','subscriptions','favorites','analytics','offers','tournaments','chatbot','notifications'];
+    // All sites use the same fixed business package, including legacy published sites.
+    public const DEFAULTS = ['booking','gallery','contact','group_games','subscriptions','chatbot'];
+    public const KEYS = self::DEFAULTS;
     public const FIELDS = ['name','tagline','intro','theme','maps_url','design_tokens'];
 
     public function enabled(OwnerWebsite $site, bool $public = false): array
     {
-        if ($public && $site->published_design !== null) return $site->published_design['features'];
-        $overrides = $site->features()->get()->mapWithKeys(fn ($f) => [$f->key => (bool) $f->pivot->enabled]);
-        return array_values(array_filter(self::KEYS, fn ($key) => $overrides->get($key, in_array($key,self::DEFAULTS,true))));
+        return self::DEFAULTS;
     }
 
     public function snapshot(OwnerWebsite $site): array
@@ -38,6 +37,7 @@ class WebsiteDesign
         $snapshot=$site->published_design ?? $this->snapshot($site);
         // Published snapshots created before appearance support must not inherit draft tokens.
         $snapshot['settings']['design_tokens'] ??= null;
+        $snapshot['features'] = self::DEFAULTS;
         return $snapshot;
     }
 
@@ -64,7 +64,7 @@ class WebsiteDesign
     public function setFeatures(OwnerWebsite $site, array $enabled): void
     {
         Validator::make(['features'=>$enabled], ['features'=>'array','features.*'=>['distinct',Rule::in(self::KEYS)]])->validate();
-        $site->features()->sync(Feature::whereIn('key',self::KEYS)->get()->mapWithKeys(fn ($f)=>[$f->id=>['enabled'=>in_array($f->key,$enabled,true)]])->all());
+        $site->features()->sync(Feature::whereIn('key',self::KEYS)->get()->mapWithKeys(fn ($f)=>[$f->id=>['enabled'=>true]])->all());
     }
 
     public function validateChanges(array $changes): array
@@ -109,7 +109,7 @@ class WebsiteDesign
         $this->mutate($site,'Before restoring version '.$versionId,function ($locked) use ($versionId) {
             $data=$locked->versions()->findOrFail($versionId)->snapshot;
             $locked->update(array_replace(['design_tokens'=>null],Arr::only($data['settings'],self::FIELDS)));
-            $this->setFeatures($locked,$data['features']);
+            $this->setFeatures($locked,array_values(array_intersect(self::KEYS,$data['features'] ?? [])));
             $locked->pages()->delete();
             foreach ($data['pages'] as $page) $locked->pages()->create(Arr::only($page,['slug','title','body']));
             foreach ($data['sections'] as $section) $locked->sections()->where('sport_id',$section['sport_id'])->update(Arr::only($section,['title','description','sort_order']));

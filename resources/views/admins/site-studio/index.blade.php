@@ -4,16 +4,6 @@
 @section('title', 'Gang Site Studio')
 @section('page-title', 'Gang Site Studio')
 
-@php
-    $themes = [
-        'forest' => __('White + green · Football'),
-        'sand' => __('White + sand · Tennis'),
-        'ocean' => __('White + navy · Badminton and padel'),
-        'orange' => __('White + orange · Basketball'),
-        'midnight' => __('White + grey · Classic'),
-    ];
-@endphp
-
 @push('styles')
 <style>
     /* =========================
@@ -458,27 +448,6 @@
                     </div>
 
                     <div class="studio-field">
-                        <label for="create-theme">
-                            {{ __('Website theme') }}
-                        </label>
-
-                        <select
-                            id="create-theme"
-                            name="theme"
-                            required
-                        >
-                            @foreach ($themes as $key => $name)
-                                <option
-                                    value="{{ $key }}"
-                                    @selected(old('theme', 'forest') === $key)
-                                >
-                                    {{ $name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="studio-field">
                         <label for="create-logo">
                             {{ __('Website logo (optional)') }}
                         </label>
@@ -512,46 +481,6 @@
                         </p>
                     </div>
 
-                    <div class="studio-field">
-                        <label for="create-maps">
-                            {{ __('Facility link on Google Maps (optional)') }}
-                        </label>
-
-                        <input
-                            id="create-maps"
-                            type="url"
-                            name="maps_url"
-                            data-studio-maps
-                            dir="ltr"
-                            maxlength="2048"
-                            placeholder="https://maps.app.goo.gl/..."
-                            value="{{ old('maps_url') }}"
-                        >
-                    </div>
-
-                    <div>
-                        <label class="studio-check">
-                            <input
-                                type="checkbox"
-                                name="maps_confirm"
-                                value="1"
-                                data-studio-confirm
-                                @checked(old('maps_confirm'))
-                            >
-
-                            <span>
-                                {{ __('I confirm the link points to my facility.') }}
-                            </span>
-                        </label>
-
-                        <p
-                            class="studio-validation-message"
-                            data-studio-map-error
-                            role="alert"
-                        >
-                            {{ __('Confirm the facility location before saving.') }}
-                        </p>
-                    </div>
 
                     <button type="submit" class="admin-button">
                         {{ __('Create website') }}
@@ -565,7 +494,7 @@
 
         <section class="admin-card studio-panel">
             <h3>{{ __('AI Website Designer') }}</h3>
-            <p>{{ __('Chat with AI, manage features and pages, and restore previous designs.') }}</p>
+            <p>{{ app()->isLocale('ar') ? 'عدّل تصميم موقعك وصفحاته من خلال المحادثة مع الذكاء الاصطناعي.' : 'Customize your website design and pages by chatting with AI.' }}</p>
             <a class="admin-button" href="{{ route('admin.site-studio.designer.index') }}">{{ __('Open AI Website Designer') }}</a>
         </section>
         {{-- =====================================
@@ -706,27 +635,6 @@
                         </div>
 
                         <div class="studio-field">
-                            <label for="edit-theme">
-                                {{ __('Website theme') }}
-                            </label>
-
-                            <select
-                                id="edit-theme"
-                                name="theme"
-                                required
-                            >
-                                @foreach ($themes as $key => $name)
-                                    <option
-                                        value="{{ $key }}"
-                                        @selected(old('theme', $website->theme) === $key)
-                                    >
-                                        {{ $name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="studio-field">
                             <label for="edit-logo">
                                 {{ __('Replace logo') }}
                             </label>
@@ -765,46 +673,6 @@
                             @endif
                         </div>
 
-                        <div class="studio-field">
-                            <label for="edit-maps">
-                                {{ __('Facility link on Google Maps') }}
-                            </label>
-
-                            <input
-                                id="edit-maps"
-                                type="url"
-                                name="maps_url"
-                                data-studio-maps
-                                dir="ltr"
-                                maxlength="2048"
-                                placeholder="https://maps.app.goo.gl/..."
-                                value="{{ old('maps_url', $website->maps_url) }}"
-                            >
-                        </div>
-
-                        <div>
-                            <label class="studio-check">
-                                <input
-                                    type="checkbox"
-                                    name="maps_confirm"
-                                    value="1"
-                                    data-studio-confirm
-                                    @checked(old('maps_confirm'))
-                                >
-
-                                <span>
-                                    {{ __('I confirm the link points to my facility.') }}
-                                </span>
-                            </label>
-
-                            <p
-                                class="studio-validation-message"
-                                data-studio-map-error
-                                role="alert"
-                            >
-                                {{ __('Confirm the facility location before saving.') }}
-                            </p>
-                        </div>
 
                         <button
                             type="submit"

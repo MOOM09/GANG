@@ -1,0 +1,54 @@
+/* GANG public player pages only. The generated owner sites use a separate layout. */
+.gang-player .player-mobile-account { display: none; }
+.gang-player .header-actions { min-inline-size: 0; }
+@media (min-width: 768px) and (max-width: 1200px) {
+    .gang-player .site-header .header-row { flex-wrap: wrap; padding-block: .5rem; }
+    .gang-player .site-header .desktop-nav { order: 3; flex: 1 0 100%; width: 100%; flex-wrap: wrap; justify-content: center; }
+    .gang-player .site-header .header-actions { margin-inline-start: auto; }
+}
+@media (max-width: 767px) {
+    .gang-player .wrap { width: calc(100% - 24px); max-inline-size: 1232px; }
+    .gang-player .site-header .header-row { display: flex; flex-wrap: nowrap; min-height: 64px; gap: .5rem; padding-block: .4rem; }
+    .gang-player .site-header .brand-sports { min-inline-size: 0; flex: 0 1 auto; gap: .35rem; }
+    .gang-player .site-header .brand-sports-mark { width: 36px; height: 36px; }
+    .gang-player .site-header .brand-sports-wordmark { display: inline; font-size: 1.1rem; white-space: nowrap; }
+    .gang-player .site-header .header-actions { display: flex; flex: 0 0 auto; gap: .35rem; margin: 0; margin-inline-start: auto; }
+    .gang-player .header-actions > .button { display: none; }
+    .gang-player .player-mobile-account { display: block; position: relative; }
+    .gang-player .player-mobile-account > summary { display: flex; gap: .2rem; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; list-style: none; }
+    .gang-player .player-mobile-account > summary::-webkit-details-marker { display: none; }
+    .gang-player .player-mobile-account-panel { position: absolute; z-index: 8; inset-block-start: calc(100% + .5rem); inset-inline-end: 0; width: min(180px, 55vw); padding: .35rem; border: 1px solid var(--line); border-radius: 14px; background: light-dark(#fff, var(--night-panel)); box-shadow: var(--shadow); }
+    .gang-player .player-mobile-account-panel > :is(a, button) { display: flex; align-items: center; justify-content: flex-start; width: 100%; padding: .6rem .75rem; min-height: 44px; border-radius: 9px; background: transparent; color: var(--ink); font-size: .9rem; white-space: normal; }
+    .gang-player .player-mobile-account-panel > :is(a, button):hover { background: var(--soft); }
+    .gang-player .header-actions > :is(.gang-language-toggle, .gang-theme-toggle) { flex: 0 0 44px; width: 44px; min-height: 44px; }
+    .gang-player .player-mobile-nav { width: min(calc(100% - 16px), 520px); bottom: max(8px, env(safe-area-inset-bottom)); }
+    .gang-player .player-mobile-nav a { min-height: 44px; white-space: normal; overflow-wrap: anywhere; padding: .25rem .1rem; }
+    .gang-player .page { padding-block: 1rem 2rem; }
+    .gang-player #main :is(.grid, .details, .booking-create-layout, .visa-checkout-layout, .game-detail-layout, .profile-content-grid, .profile-settings-layout, .home-map-layout, .cb-nearby-layout) > * { min-inline-size: 0; }
+    .gang-player #main :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { max-inline-size: 100%; font-size: 16px; }
+    .gang-player #main :is(h1,h2,h3,p,dd,.card-body) { overflow-wrap: anywhere; }
+    .gang-player #main :is(.button, button[type=submit]) { max-inline-size: 100%; white-space: normal; }
+    .gang-player #main :is(.booking-create-layout, .visa-checkout-layout, .game-detail-layout, .profile-content-grid, .profile-settings-layout, .home-map-layout, .cb-nearby-layout) { grid-template-columns: minmax(0, 1fr); }
+    .gang-player #main :is(.home-hero-play, .home-hero-copy, .home-sports-stage, .home-search, .home-sport-ribbon) { min-inline-size: 0; max-inline-size: 100%; }
+    .gang-player #main .home-hero-play { grid-template-columns: minmax(0, 1fr); padding: clamp(1rem, 4vw, 1.6rem); gap: 1rem; }
+    .gang-player #main .home-hero-copy h1 { font-size: clamp(2rem, 8vw, 3.1rem); }
+    .gang-player #main .home-sports-stage { width: 100%; }
+    .gang-player #main .home-search { grid-template-columns: minmax(0, 1fr); }
+    .gang-player #main .home-search > * { min-inline-size: 0; max-inline-size: 100%; }
+    .gang-player #main :is(.booking-summary-modal, .gang-logout-modal) { max-width: calc(100% - 24px); max-height: calc(100dvh - 24px); overflow: auto; }
+    .gang-player .site-footer-main > * { min-inline-size: 0; }
+    .gang-player .site-footer-bottom { flex-wrap: wrap; gap: .5rem; }
+}
+@media (max-width: 520px) {
+    .gang-player #main :is(.home-sports-grid,.home-courts-grid,.home-games-grid,.home-how-grid,.courts-grid,.games-grid,.booking-form-fields,.form-grid,.visa-fields-row,.cb-nearby-filters,.courts-filters,.games-filters,.rec-grid) { grid-template-columns: minmax(0,1fr); }
+    .gang-player #main :is(.home-hero-actions,.booking-modal-actions,.booking-pass-footer,.subscription-pass-actions) { flex-wrap: wrap; gap: .6rem; }
+    .gang-player #main :is(.home-hero-actions,.booking-modal-actions) > * { flex: 1 1 100%; width: 100%; }
+    .gang-player #main .home-section-heading { flex-wrap: wrap; align-items: flex-start; }
+    .gang-player #main .bookings-stats { grid-template-columns: minmax(0, 1fr); }
+    .gang-player #main .booking-pass { grid-template-columns: minmax(0, 1fr); }
+    .gang-player #main .booking-pass-date { grid-row: 1; border: 0; border-bottom: 1px solid var(--line); }
+    .gang-player #main .booking-steps { flex-wrap: wrap; }
+    .gang-player #main .cb-nearby-toolbar { flex-wrap: wrap; }
+    .gang-player #main .cb-map-wrap { min-inline-size: 0; }
+    .gang-player #main .recurring-page .rec-actions { grid-template-columns: minmax(0, 1fr); }
+}

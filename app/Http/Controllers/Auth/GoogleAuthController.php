@@ -62,13 +62,15 @@ class GoogleAuthController extends Controller
             if (User::where('email', $email)->exists()) {
                 return $failure()
                     ->withErrors([
-                        'google' => 'This email already has a CourtBook account. Please log in with your password.',
+                        'google' => $website
+                            ? (app()->isLocale('ar') ? 'يرجى تسجيل الدخول بكلمة المرور أو استعادتها للمتابعة.' : 'Please sign in with your password or reset it to continue.')
+                            : 'This email already has a CourtBook account. Please log in with your password.',
                     ]);
             }
 
             // Create a new Player account
             $user = User::create([
-                'name' => $googleUser->getName() ?: 'CourtBook Player',
+                'name' => $googleUser->getName() ?: ($website ? 'Player' : 'CourtBook Player'),
                 'email' => $email,
                 'google_id' => $googleId,
                 'password' => null,

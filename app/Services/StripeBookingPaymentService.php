@@ -60,6 +60,7 @@ class StripeBookingPaymentService
         ]);
         if ($payment->payment_stage === 'deposit') {
             $booking->update(['booking_status' => 'confirmed', 'confirmed_at' => now()]);
+            app(BookingSmsService::class)->confirmed($booking);
         }
     }
 

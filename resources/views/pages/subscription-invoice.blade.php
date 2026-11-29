@@ -54,7 +54,7 @@
   <a class="invoice-back" href="{{ \App\Services\TenantFlow::url('courtbook.my-subscriptions') }}"><span aria-hidden="true">→</span> {{ __('My subscriptions') }}</a>
 
   <header class="invoice-hero">
-    <span class="eyebrow">{{ __('Gang subscription') }}</span>
+    <span class="eyebrow">{{ isset($website) ? $website->name : __('Gang subscription') }}</span>
     <h1>{{ __('Your subscription invoice') }}</h1>
     <p>{{ __('Review your court, playing times, and final price, then continue to payment.') }}</p>
   </header>

@@ -96,7 +96,7 @@
                                     <div class="reservation-actions">
 
                                         {{-- Confirm --}}
-                                        @if($reservation->booking_status === 'pending')
+                                        @if($reservation->booking_status === 'pending' && ! ($reservation->booking_type === 'individual' && $reservation->subscription_id === null))
                                             <form action="{{ route('admin.reservations.confirm', $reservation->id) }}"
                                                 method="POST">
                                                 @csrf

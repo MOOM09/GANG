@@ -66,7 +66,7 @@
 <div class="wrap page recurring-page">
     <a href="{{ isset($website) ? route('gang.sites.courts',$website->slug) : route('courtbook.courts') }}" class="recurring-back"><span aria-hidden="true">→</span> {{ __('Explore Courts') }}</a>
     <div class="rec-intro">
-        <span class="eyebrow">{{ __('Gang subscription') }}</span>
+        <span class="eyebrow">{{ isset($website) ? $website->name : __('Gang subscription') }}</span>
         <h1>{{ __('Set a regular time to play each week') }}</h1>
         <p class="rec-help">{{ __('Pick your court, days, and time. We’ll check availability and reserve your slots for the entire package.') }}</p>
     </div>

@@ -27,6 +27,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/language.css') }}">
     @stack('styles')
     <link rel="stylesheet" href="{{ asset('courtbook-assets/player-buttons.css') }}">
+    <link rel="stylesheet" href="{{ asset('courtbook-assets/player-responsive.css') }}">
 </head>
 
 <body class="gang-player">

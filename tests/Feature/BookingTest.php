@@ -2,10 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Models\Booking;
+use App\Models\Payment;
 use App\Models\User;
+use App\Services\StripeBookingPaymentService;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Stripe\Checkout\Session;
 use Tests\TestCase;
 
 class BookingTest extends TestCase
@@ -380,6 +386,153 @@ public function test_cancelled_booking_slot_becomes_available(): void
             'booking_status' => 'pending',
             'total_price' => 20,
             'deposit_amount' => 5,
+        ]);
+    }
+
+    public function test_individual_booking_sends_sms_only_after_payment_and_on_cancellation(): void
+    {
+        $this->app->instance('env', 'local');
+        $this->withoutMiddleware(ValidateCsrfToken::class);
+        config(['payments.gateway' => 'demo', 'payments.demo_enabled' => true]);
+        $this->fakeBookingSms();
+
+        $user = User::factory()->create([
+            'phone' => '0791234567',
+            'phone_verified_at' => now(),
+        ]);
+        $data = $this->bookingData($this->createCourt());
+        $response = $this->actingAs($user)->post('/bookings', $data);
+        $booking = Booking::where('user_id', $user->id)->firstOrFail();
+        $checkout = route('courtbook.payments.checkout', [$booking, 'deposit']);
+        $demo = route('courtbook.payments.demo', [$booking, 'deposit']);
+        $success = route('courtbook.payments.success', [$booking, 'deposit']);
+
+        $response->assertRedirect($checkout)->assertSessionMissing('success');
+        $this->assertSame('pending', $booking->booking_status);
+        $this->get($checkout)->assertOk();
+        $this->post($demo, ['outcome' => 'failure'])->assertRedirect($checkout);
+        $this->assertSame('pending', $booking->fresh()->booking_status);
+        Http::assertNothingSent();
+
+        $this->post($demo, ['outcome' => 'success'])->assertRedirect($success);
+        $this->assertSame('confirmed', $booking->fresh()->booking_status);
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) =>
+            $request['recipients'] === ['+962791234567']
+            && str_contains($request['message'], 'تم تأكيد حجزك')
+            && str_contains($request['message'], 'Test Court')
+            && str_contains($request['message'], $data['booking_date'])
+            && str_contains($request['message'], '10:00')
+            && str_contains($request['message'], '11:00'));
+
+        $this->get($success)->assertOk();
+        $this->post($demo, ['outcome' => 'success'])->assertRedirect($success);
+        Http::assertSentCount(1);
+
+        $this->post(route('courtbook.bookings.cancel', $booking))->assertRedirect();
+        $this->assertSame('cancelled', $booking->fresh()->booking_status);
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) => str_contains($request['message'], 'تم إلغاء حجزك'));
+        $this->assertDatabaseHas('sms_logs', [
+            'user_id' => $user->id,
+            'message_type' => 'booking_confirmed',
+            'status' => 'sent',
+        ]);
+        $this->assertDatabaseHas('sms_logs', [
+            'user_id' => $user->id,
+            'message_type' => 'booking_cancelled',
+            'status' => 'sent',
+        ]);
+    }
+
+    public function test_verified_stripe_deposit_confirms_booking_even_when_sms_fails(): void
+    {
+        $this->fakeBookingSms(500);
+        $user = User::factory()->create([
+            'phone' => '0791234567',
+            'phone_verified_at' => now(),
+        ]);
+        $this->actingAs($user)->postJson('/bookings', $this->bookingData($this->createCourt()))
+            ->assertCreated();
+        $booking = Booking::where('user_id', $user->id)->firstOrFail();
+        $payment = Payment::create([
+            'booking_id' => $booking->id,
+            'payment_stage' => 'deposit',
+            'payment_type' => 'deposit',
+            'payment_method' => 'card',
+            'amount' => 5,
+            'status' => 'pending',
+            'transaction_reference' => 'cs_test_booking',
+        ]);
+        $session = Session::constructFrom([
+            'id' => 'cs_test_booking',
+            'mode' => 'payment',
+            'amount_total' => 500,
+            'payment_status' => 'paid',
+            'payment_intent' => 'pi_test_booking',
+            'metadata' => [
+                'payment_id' => (string) $payment->id,
+                'booking_id' => (string) $booking->id,
+                'stage' => 'deposit',
+            ],
+        ]);
+
+        DB::transaction(function () use ($booking, $payment, $session): void {
+            $lockedBooking = Booking::whereKey($booking->id)->lockForUpdate()->firstOrFail();
+            $lockedPayment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            app(StripeBookingPaymentService::class)->markPaid($lockedBooking, $lockedPayment, $session);
+            Http::assertNothingSent();
+        });
+
+        $this->assertSame('confirmed', $booking->fresh()->booking_status);
+        $this->assertSame('successful', $payment->fresh()->status);
+        Http::assertSentCount(1);
+        $this->assertDatabaseHas('sms_logs', [
+            'user_id' => $user->id,
+            'message_type' => 'booking_confirmed',
+            'status' => 'failed',
+        ]);
+    }
+
+    public function test_unpaid_booking_cannot_be_confirmed_manually_and_cancel_sms_is_not_confirmation(): void
+    {
+        $this->fakeBookingSms();
+        $user = User::factory()->create([
+            'phone' => '0791234567',
+            'phone_verified_at' => now(),
+        ]);
+        $this->actingAs($user)->postJson('/bookings', $this->bookingData($this->createCourt()))
+            ->assertCreated();
+        $booking = Booking::where('user_id', $user->id)->firstOrFail();
+
+        $this->actingAs($booking->court->admin, 'admin')
+            ->patch(route('admin.reservations.confirm', $booking->id))
+            ->assertRedirect()->assertSessionHas('error');
+        $this->assertSame('pending', $booking->fresh()->booking_status);
+        Http::assertNothingSent();
+
+        $this->actingAs($user, 'web')->post(route('courtbook.bookings.cancel', $booking))
+            ->assertRedirect();
+        $this->assertSame('cancelled', $booking->fresh()->booking_status);
+        Http::assertSentCount(1);
+        Http::assertSent(fn ($request) => str_contains($request['message'], 'تم إلغاء طلب الحجز غير المؤكد'));
+        $this->assertDatabaseHas('sms_logs', [
+            'user_id' => $user->id,
+            'message_type' => 'booking_request_cancelled',
+            'status' => 'sent',
+        ]);
+    }
+
+    private function fakeBookingSms(int $status = 200): void
+    {
+        config([
+            'services.textbee.api_key' => 'test-key',
+            'services.textbee.device_id' => 'test-device',
+            'services.textbee.base_url' => 'https://api.textbee.dev/api/v1',
+        ]);
+        Http::preventStrayRequests();
+        Http::fake([
+            'api.textbee.dev/*' => Http::response(['data' => ['smsBatchId' => 'test-batch']], $status),
         ]);
     }
 }
