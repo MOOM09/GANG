@@ -89,6 +89,12 @@
                                 @endif
                             @elseif ($participation && $participation->status === 'pending' && $participation->payment_id)
                                 <a class="game-detail-primary" href="{{ route('games.payment.checkout', [$game->id, $participation->payment_id]) }}">{{ __('Continue payment') }} <span aria-hidden="true">←</span></a>
+                                <form action="{{ route('games.payment.cancel', [$game->id, $participation->payment_id]) }}" method="POST">
+    @csrf
+    <button type="submit" class="game-detail-leave">
+        {{ __('Cancel Payment') }}
+    </button>
+</form>
                             @elseif ($offerInProgress)
                                 <p class="game-detail-inline-note">{{ __('A place is currently being offered to the next player on the waiting list.') }}</p>
                             @elseif ($game->status === 'open' && $game->reservedPlayers->count() < $game->max_players)

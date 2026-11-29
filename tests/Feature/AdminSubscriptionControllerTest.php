@@ -74,7 +74,7 @@ class AdminSubscriptionControllerTest extends TestCase
         $this->courtFor($otherAdmin, 'Private Court');
 
         $this->actingAs($this->admin, 'admin')
-            ->get(route('admin.subscriptions.create'))
+            ->get(route('admin.subscriptions.create', ['lang' => 'en']))
             ->assertOk()
             ->assertSee('Choose one of your courts')
             ->assertSee('Owner Court')
@@ -84,7 +84,7 @@ class AdminSubscriptionControllerTest extends TestCase
     public function test_subscription_management_page_is_in_english(): void
     {
         $this->actingAs($this->admin, 'admin')
-            ->get(route('admin.subscriptions.index'))
+           ->get(route('admin.subscriptions.index', ['lang' => 'en']))
             ->assertOk()
             ->assertSee('My Subscriptions')
             ->assertSee('All subscriptions')

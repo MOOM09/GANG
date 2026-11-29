@@ -60,9 +60,9 @@ class Court extends Model
         }
 
         $image = $this->image;
-        if ($image && preg_match('~\A(?:images|courtbook-assets/images)/[^/\\\\]+\z~', $image) && is_file(public_path($image))) {
-            return asset($image);
-        }
+        if ($image && preg_match('~\A(?:images/courts|images|courtbook-assets/images)/[^/\\\\]+\z~', $image) && is_file(public_path($image))) {
+    return asset($image);
+}
 
         $uploaded = $this->uploadedPhotoPath();
 

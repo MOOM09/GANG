@@ -499,7 +499,15 @@ class GroupGameController extends Controller
                 ? ceil((($courtDeposit / $courtTotal) * $fullPrice * 100) - 0.000001) / 100
                 : $fullPrice)
             : round($fullPrice * 0.25, 2);
-        return min($fullPrice, $deposit);
+        if (config('payments.gateway') === 'stripe' && $deposit > 0) {
+    $deposit = max(0.50, $deposit);
+
+    if (($fullPrice - $deposit) < 0.50) {
+        $deposit = $fullPrice;
+    }
+}
+
+return min($fullPrice, $deposit);
     }
 
 }
