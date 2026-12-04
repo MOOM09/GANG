@@ -23,11 +23,11 @@ $submitLabel = 'Log in';
 
         @if ($mode === 'login')
         <div class="login-form-heading">
-            <div><strong>{{ __('Ready to play again?') }}</strong><small>{{ __('Log in to see your upcoming bookings.') }}</small></div>
+            <div><strong dir="auto">{{ __('Ready to play again?') }}</strong><small dir="auto">{{ __('Log in to see your upcoming bookings.') }}</small></div>
         </div>
         @elseif ($mode === 'register')
         <div class="login-form-heading">
-            <div><strong>{{ __('Ready to play?') }}</strong><small>{{ __('Create your account and we’ll help you find a court.') }}</small></div>
+            <div><strong dir="auto">{{ __('Ready to play?') }}</strong><small dir="auto">{{ __('Create your account and we’ll help you find a court.') }}</small></div>
         </div>
         @endif
 
@@ -56,6 +56,16 @@ $submitLabel = 'Log in';
                 required>
         </label>
         @error('phone')
+        <span role="alert">{{ $message }}</span>
+        @enderror
+
+        <label for="gender">{{ __('Gender') }}</label>
+        <select id="gender" name="gender">
+            <option value="">{{ __('Prefer not to say') }}</option>
+            <option value="female" @selected(old('gender') === 'female')>{{ __('Female') }}</option>
+            <option value="male" @selected(old('gender') === 'male')>{{ __('Male') }}</option>
+        </select>
+        @error('gender')
         <span role="alert">{{ $message }}</span>
         @enderror
         @endif

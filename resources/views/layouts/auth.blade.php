@@ -42,9 +42,8 @@
     <header class="site-header">
         <div class="wrap header-row">
             <a class="brand" href="{{ url('/') }}" aria-label="{{ __('GANG — Home') }}">
-                <img class="brand-logo"
-                     src="{{ asset('courtbook-assets/images/gang-logo.png') }}"
-                     width="753" height="485" alt="GANG">
+                <x-gang-mark />
+                <span class="brand-sports-wordmark">GANG</span>
             </a>
 
             <nav class="desktop-nav" aria-label="{{ __('Main navigation') }}">

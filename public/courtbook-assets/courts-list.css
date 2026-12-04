@@ -1,0 +1,127 @@
+/* Main GANG court catalog. Keep the old shared pagination CSS out of this layout. */
+.courts-page .courts-grid {
+    --court-gap: 1.1rem;
+    --court-width: calc((100% - 2 * var(--court-gap)) / 3);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: var(--court-gap);
+}
+
+.courts-page .courts-grid > .court-list-card {
+    box-sizing: border-box;
+    flex: 0 0 var(--court-width);
+    min-width: 0;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.courts-page .court-list-card .card-body {
+    flex: 1;
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+}
+
+.courts-page .courts-grid > .courts-empty {
+    flex: 1 1 100%;
+}
+
+.courts-page .courts-pagination {
+    margin-block: 1.5rem 1rem;
+    padding: 1rem;
+}
+
+.courts-page .courts-pagination > nav.gang-pagination {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+    margin: 0;
+    width: 100%;
+}
+
+.courts-page .courts-pagination > nav.gang-pagination > .gang-pagination-summary {
+    display: block;
+    text-align: center;
+    font-size: .85rem;
+}
+
+.courts-page .courts-pagination > nav.gang-pagination > .gang-pagination-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    width: auto;
+    max-width: 100%;
+    margin: 0;
+}
+
+.courts-page .courts-pagination .gang-pagination-links > :is(.gang-page-number, .gang-page-control) {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    height: auto;
+    padding: .55rem .8rem;
+    margin: 0;
+    border: 1px solid light-dark(#dbe7de, var(--night-line));
+    border-radius: 10px;
+    background: light-dark(#fff, var(--night-panel));
+    color: light-dark(#24583a, var(--night-ink));
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.courts-page .courts-pagination .gang-pagination-links > [aria-current="page"] {
+    background: #176b45;
+    border-color: #176b45;
+    color: #fff;
+}
+
+.courts-page .courts-pagination .gang-pagination-links > a:hover {
+    background: light-dark(#eaf6ed, var(--night-raised));
+    border-color: #176b45;
+}
+
+.courts-page .courts-pagination .gang-pagination-links > [aria-disabled="true"] {
+    opacity: .5;
+}
+
+.courts-page .courts-pagination .gang-pagination-links > a:focus-visible {
+    outline: 2px solid #176b45;
+    outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+    .courts-page .courts-grid {
+        --court-width: calc((100% - var(--court-gap)) / 2);
+    }
+}
+
+@media (max-width: 620px) {
+    .courts-page .courts-grid {
+        --court-gap: .8rem;
+        --court-width: 100%;
+    }
+
+    .courts-page .courts-pagination {
+        padding: .75rem .5rem;
+    }
+
+    .courts-page .courts-pagination > nav.gang-pagination > .gang-pagination-links {
+        gap: .35rem;
+    }
+
+    .courts-page .courts-pagination .gang-pagination-links > :is(.gang-page-number, .gang-page-control) {
+        padding-inline: .55rem;
+    }
+}

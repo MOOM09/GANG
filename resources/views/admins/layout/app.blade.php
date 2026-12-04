@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="{{ asset('assets/css/admins.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/superadmin.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/superadmin.css') }}?v=20261129c">
     <link rel="stylesheet" href="{{ asset('assets/css/super-admin-pages.css') }}">
 
     @stack('styles')
@@ -31,10 +31,10 @@
         <aside class="owner-sidebar" id="ownerSidebar">
 
             <a href="{{ url('/admin/dashboard') }}" class="sidebar-brand">
-                <img class="brand-logo" src="{{ asset('courtbook-assets/images/gang-logo.png') }}" alt="{{ __('Gang logo') }}">
+                <x-gang-mark />
 
                 <div class="brand-text">
-                    <h2>Gang</h2>
+                    <h2>GANG</h2>
                     <span>{{ __('Owner Panel') }}</span>
                 </div>
             </a>
@@ -73,6 +73,7 @@
                 </a> 
                 <a href="{{ route('admin.sms-logs.index') }}"
                     class="sidebar-link {{ request()->routeIs('admin.sms-logs.*') ? 'active' : '' }}">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/><path d="M7 2.5v1M12 2.5v1M17 2.5v1"/></svg>
                     <span>{{ __('SMS History') }}</span>
                 </a>
                 <a href="{{ url('/admin/subscriptions') }}"
@@ -150,6 +151,7 @@
     </script>
     @stack('scripts')
     @yield('scripts')
+    <script src="{{ asset('assets/js/gang-mark.js') }}?v=20261129a" defer></script>
 
 </body>
 </html>

@@ -47,6 +47,9 @@ final class TenantAuthFlow
 
     public static function finish(Request $request, OwnerWebsite $site)
     {
+        if ($request->user('web') && !$request->user('web')->hasVerifiedEmail()) {
+            return PlayerEmailVerificationFlow::notice($request, $site->slug);
+        }
         $target = self::safeTarget($site, $request->session()->pull('url.intended'));
         return redirect()->to($target ?? route('gang.sites.show', $site->slug));
     }

@@ -15,7 +15,7 @@ class EmailVerificationPromptController extends Controller
     public function __invoke(Request $request): RedirectResponse|View
     {
         return $request->user()->hasVerifiedEmail()
-                    ? redirect()->intended(route('courtbook.home', absolute: false))
-                    : view('auth.verify-email');
+                    ? \App\Services\PlayerEmailVerificationFlow::finish($request)
+                    : view('auth.gang-email-verification');
     }
 }

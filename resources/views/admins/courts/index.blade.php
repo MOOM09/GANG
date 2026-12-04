@@ -15,7 +15,7 @@
     <x-super-admin.form-errors />
 
     <x-super-admin.list-filters :action="route('admin.courts.index')"
-        placeholder="Court name or address"
+        placeholder="Search court name or address"
         :selects="['status' => ['Status', 'All statuses', $statuses], 'sport_id' => ['Sport', 'All Sports', $sportOptions]]" />
 
     <section class="admin-card super-admin-table-card" aria-labelledby="owner-court-list">

@@ -1,0 +1,103 @@
+/* Sport filters on the main GANG home page. */
+.home-sports-section .home-sport-tiles {
+    --sport-gap: 1rem;
+    --sport-width: calc((100% - 4 * var(--sport-gap)) / 5);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sport-gap);
+    width: 100%;
+}
+
+.home-sport-tiles > .home-sport-tile {
+    box-sizing: border-box;
+    flex: 0 0 var(--sport-width);
+    min-width: 0;
+    min-height: 166px;
+    padding: 1.2rem .65rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid #315846;
+    border-radius: 20px;
+    background: #123b2a;
+    color: #fff;
+    box-shadow: 0 10px 22px -18px #123b2a80;
+    transition: transform .18s ease, border-color .18s ease, background .18s ease;
+}
+
+.home-sport-tiles > .home-sport-tile:hover {
+    transform: translateY(-3px);
+    border-color: #c8f36b;
+    background: #19533a;
+}
+
+.home-sport-tiles > .home-sport-tile:focus-visible {
+    outline: 3px solid #82bd42;
+    outline-offset: 3px;
+}
+
+.home-sport-tile .home-sport-tile-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: .25rem;
+    border-radius: 20px;
+    background: #eff7eb;
+    font-size: 2rem;
+    line-height: 1;
+}
+
+.home-sport-tile-icon svg {
+    width: 40px;
+    height: 40px;
+}
+
+.home-sport-tile .home-sport-tile-name {
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 800;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.home-sport-tile .home-sport-tile-count {
+    color: #d2e5d7;
+    font-size: .8rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+    .home-sports-section .home-sport-tiles {
+        --sport-width: calc((100% - 2 * var(--sport-gap)) / 3);
+    }
+}
+
+@media (max-width: 580px) {
+    .home-sports-section .home-sport-tiles {
+        --sport-gap: .6rem;
+        --sport-width: calc((100% - var(--sport-gap)) / 2);
+    }
+
+    .home-sport-tiles > .home-sport-tile {
+        min-height: 142px;
+        padding: .8rem .45rem;
+    }
+
+    .home-sport-tile .home-sport-tile-icon {
+        width: 52px;
+        height: 52px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-sport-tiles > .home-sport-tile {
+        transition: none;
+    }
+}

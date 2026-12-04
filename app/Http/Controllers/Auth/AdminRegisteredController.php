@@ -22,7 +22,7 @@ class AdminRegisteredController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:admins,email'],
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'regex:/^07[0-9]{8}$/'],
             'business_name' => ['required', 'string', 'max:255'],
             'password' => ['required', 'confirmed', Password::defaults()],
         ]);
@@ -43,7 +43,12 @@ class AdminRegisteredController extends Controller
         Auth::guard('admin')->login($admin);
         $request->session()->regenerate();
 
-        return redirect()->route('admin.pending')
-            ->with('success', __('Your account is ready. Complete your facility application below.'));
+        try {
+            $admin->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            report($e);
+            return redirect()->route('admin.verification.notice')->withErrors(['email' => __('Could not send the verification email. Please try again.')]);
+        }
+        return redirect()->route('admin.verification.notice');
     }
 }

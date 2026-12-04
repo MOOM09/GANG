@@ -18,7 +18,7 @@
     @endphp
 
     <div class="wrap page player-terms-page">
-        <a class="terms-back-link" href="{{ route('courtbook.home') }}"><span aria-hidden="true">←</span>{{ __('Back to home') }}</a>
+        <a class="terms-back-link" href="{{ route('courtbook.home') }}"><span aria-hidden="true">{{ app()->isLocale('ar') ? '→' : '←' }}</span>{{ __('Back to home') }}</a>
 
         <header class="player-terms-hero">
             <span class="player-terms-kicker"><i></i>{{ __('FOR PLAYERS') }}</span>
@@ -57,7 +57,7 @@
 
         <div class="player-terms-footer">
             <span>{{ __('Ready to play?') }}</span>
-            <a class="button" href="{{ route('courtbook.courts') }}">{{ __('Find a court') }} <span aria-hidden="true">↗</span></a>
+            <a class="button" href="{{ route('courtbook.courts') }}">{{ __('Find a court') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</span></a>
         </div>
     </div>
 @endsection

@@ -6,7 +6,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>@yield('title', __('Super Admin')) | Gang</title>
+    <title>@yield('title', __('Admin')) | Gang</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
         rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ asset('assets/css/superadmin.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/superadmin.css') }}?v=20261129c">
     <link rel="stylesheet" href="{{ asset('assets/css/super-admin-pages.css') }}">
 
     @stack('styles')
@@ -38,11 +38,11 @@
             <a href="{{ route('super_admin.dashboard') }}"
                 class="sidebar-brand">
 
-                <img class="brand-logo" src="{{ asset('courtbook-assets/images/gang-logo.png') }}" alt="{{ __('Gang logo') }}">
+                <x-gang-mark />
 
                 <div class="brand-text">
-                    <h2>Gang</h2>
-                    <span>{{ __('Super Admin Panel') }}</span>
+                    <h2>GANG</h2>
+                    <span>{{ __('Admin Panel') }}</span>
                 </div>
             </a>
 
@@ -50,7 +50,7 @@
 
             <!-- Navigation -->
             <nav class="sidebar-nav"
-                aria-label="{{ __('Super Admin navigation') }}">
+                aria-label="{{ __('Admin navigation') }}">
 
 
                 <!-- Overview -->
@@ -284,7 +284,7 @@
                 <!-- Profile -->
                 <a href="{{ route('super_admin.profile.edit') }}"
                     class="owner-profile {{ request()->routeIs('super_admin.profile.*') ? 'active' : '' }}"
-                    aria-label="{{ __('Edit Super Admin profile') }}">
+                    aria-label="{{ __('Edit Admin profile') }}">
 
                     <div class="profile-avatar">
                         {{ mb_strtoupper(mb_substr(auth('super_admin')->user()?->name ?? 'S', 0, 1)) }}
@@ -293,10 +293,10 @@
                     <div class="profile-info">
 
                         <strong>
-                            {{ auth('super_admin')->user()?->name ?? 'Super Admin' }}
+                            {{ auth('super_admin')->user()?->name ?? 'Admin' }}
                         </strong>
 
-                        <span>{{ __('Super Admin') }}</span>
+                        <span>{{ __('Admin') }}</span>
 
                     </div>
                 </a>
@@ -356,6 +356,7 @@
     </script>
 
     @stack('scripts')
+    <script src="{{ asset('assets/js/gang-mark.js') }}?v=20261129a" defer></script>
 
 </body>
 

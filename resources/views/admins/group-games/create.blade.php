@@ -160,6 +160,17 @@
 
             </div>
 
+            <div class="form-group">
+                <label for="gender_restriction" class="form-label">{{ __('Who can join?') }}</label>
+                <select name="gender_restriction" id="gender_restriction" class="form-control" required>
+                    <option value="all" @selected(old('gender_restriction', 'all') === 'all')>{{ __('Everyone') }}</option>
+                    <option value="female" @selected(old('gender_restriction') === 'female')>{{ __('Female players only') }}</option>
+                </select>
+                @error('gender_restriction')
+                    <span class="form-error">{{ $message }}</span>
+                @enderror
+            </div>
+
             {{-- Form Actions --}}
             <div class="group-game-form-actions">
 

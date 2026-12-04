@@ -5,28 +5,6 @@
     $searchDate = request('date');
     $selectedSkill = request('skill_level');
 
-    $gamesQuery = \App\Models\GroupGame::query()
-        ->with(['court.sports', 'joinedPlayers'])
-        ->withCount(['joinedPlayers', 'reservedPlayers'])
-        ->where('status', 'open');
-
-    if ($selectedSport) {
-        $gamesQuery->whereHas('court', fn ($q) => $q->where('sport_id', $selectedSport));
-    }
-
-    if ($searchArea !== '') {
-        $gamesQuery->whereHas('court', fn ($q) => $q->where('address', 'like', '%' . $searchArea . '%'));
-    }
-
-    if ($searchDate) {
-        $gamesQuery->whereDate('game_date', $searchDate);
-    }
-
-    if ($selectedSkill) {
-        $gamesQuery->where('skill_level', $selectedSkill);
-    }
-
-    $games = $gamesQuery->latest()->get();
 @endphp
 
 <form
@@ -77,31 +55,40 @@
 </form>
 
 <div class="games-results" aria-live="polite">
-    <span>{{ __('Open games') }} <strong>{{ $games->count() }}</strong></span>
+    <span>{{ __('Open games') }} <strong>{{ $games->total() }}</strong></span>
 </div>
+
+@if ($games->hasPages())
+    <div class="courts-pagination">{{ $games->links('components.gang-pagination') }}</div>
+@endif
 
 <div class="grid games-grid">
     @forelse ($games as $game)
         <article class="card open-game-card">
             <div class="open-game-topline">
-                <span class="open-game-sport">{{ $game->court->sports->name }}</span>
+                <span class="open-game-sport">{{ __($game->court?->sports?->name ?? 'Sport unavailable') }}</span>
                 @if ($game->skill_level)
                     <span>{{ __(ucfirst($game->skill_level)) }}</span>
+                @endif
+                @if ($game->gender_restriction === 'female')
+                    <span>{{ __('Female players only') }}</span>
                 @endif
                 <span class="open-game-capacity">{{ $game->reserved_players_count }} / {{ $game->max_players }} {{ __('players') }}</span>
             </div>
             <h2 class="open-game-title">
                 <a href="{{ route('games.show', $game->id) }}">{{ $game->title }}</a>
             </h2>
-            <p class="open-game-court">{{ $game->court->name }}</p>
-            <p class="open-game-address"><span aria-hidden="true">⌖</span>{{ $game->court->address }}</p>
+            <p class="open-game-court">{{ $game->court?->name ?? __('Court unavailable') }}</p>
+            @if ($game->court?->address)
+                <p class="open-game-address"><span aria-hidden="true">⌖</span>{{ $game->court->address }}</p>
+            @endif
             <div class="open-game-schedule">
                 <div><small>{{ __('Date') }}</small><strong>{{ $game->game_date->translatedFormat('D, M j, Y') }}</strong></div>
                 <div><small>{{ __('Time') }}</small><strong>{{ $game->start_time }} – {{ $game->end_time }}</strong></div>
             </div>
             <a class="button outline open-game-details" href="{{ route('games.show', $game->id) }}">
                 {{ __('Game details') }}
-                <span aria-hidden="true">↗</span>
+                <span aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</span>
             </a>
         </article>
     @empty

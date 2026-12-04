@@ -9,7 +9,7 @@
                     ->where('game_players.status', 'joined');
             })
             ->latest()
-            ->get()
+            ->paginate(10)->withQueryString()
         : collect();
 @endphp
 
@@ -44,6 +44,9 @@
                     <p class="muted">{{ __('You have not joined any games yet.') }}</p>
                 @endforelse
             </div>
+            @if ($games->hasPages())
+                <div class="bookings-pagination">{{ $games->links('components.gang-pagination') }}</div>
+            @endif
         @else
             <p class="muted">{{ __('Log in to view your games.') }}</p>
             <a class="button" href="{{ route('login') }}">{{ __('Log in') }}</a>

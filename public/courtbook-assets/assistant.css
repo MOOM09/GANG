@@ -13,6 +13,7 @@
     .gang-ai-delete:hover {background:light-dark(#fff0f0, var(--night-panel));}
     .gang-ai-main {display:flex; flex-direction:column; min-height:610px; max-height:80vh;}
     .gang-ai-head {display:flex; align-items:center; gap:12px; padding:19px 23px; border-bottom:1px solid light-dark(#e8edf4, var(--night-line)); background:light-dark(#f8fbff, var(--night-panel));}
+    .gang-ai-head .gang-mark {width:38px!important;height:38px!important;}
     .gang-ai-spark {display:grid; place-items:center; background:linear-gradient(130deg,#0c629c,light-dark(#58c3d2, var(--night-info-bg))); color:#fff; width:45px;height:45px; border-radius:16px;font-size:25px;}
     .gang-ai-head h1 {margin:0;font-size:19px;color:light-dark(#142e53, var(--night-info-ink));line-height:1.4;}
     .gang-ai-head p {margin:3px 0 0;color:light-dark(#65758a, var(--night-info-ink));font-size:13px;}

@@ -39,6 +39,7 @@ class RegisteredUserController extends Controller
     'regex:/^07[0-9]{8}$/',
     'unique:users,phone',
 ],
+            'gender' => ['nullable', 'in:female,male,prefer_not_to_say'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ], \App\Services\TenantFlow::website() ? [
             'email.unique' => app()->isLocale('ar') ? 'يرجى تسجيل الدخول بهذا البريد أو استعادة كلمة المرور.' : 'Please sign in with this email or reset your password.',
@@ -49,23 +50,26 @@ class RegisteredUserController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'phone' => $request->phone,
+            'gender' => $request->input('gender'),
             'password' => Hash::make($request->password),
         ]);
 
-        event(new Registered($user));
-
         Auth::login($user);
-
+        $request->session()->regenerate();
         try {
-    $otp->send($user);
-} catch (\Throwable $e) {
-    report($e);
-}
+            event(new Registered($user));
+        } catch (\Throwable $e) {
+            report($e);
+            $request->session()->flash('errors', new \Illuminate\Support\ViewErrorBag());
+            $request->session()->get('errors')->put('default', new \Illuminate\Support\MessageBag(['email' => __('Could not send the verification email. Please try again.')]));
+        }
+
+        // Phone OTP is sent after email verification.
 
 if ($site = \App\Services\TenantFlow::website()) {
     $request->session()->regenerate();
-    return redirect()->route('gang.sites.phone.verify', $site->slug);
+    return \App\Services\PlayerEmailVerificationFlow::notice($request, $site->slug);
 }
-return redirect()->route('phone.verify');
+return \App\Services\PlayerEmailVerificationFlow::notice($request);
     }
 }

@@ -15,7 +15,7 @@
     .recurring-page .rec-intro h1 { position:relative; margin:.55rem 0 .35rem; color:light-dark(#123b2a, var(--night-ink)); font-size:clamp(1.8rem,4vw,2.65rem); letter-spacing:-.045em; }
     .recurring-page .rec-intro .rec-help { position:relative; max-width:62ch; margin:0; color:light-dark(#617267, var(--night-green)); font-size:.9rem; line-height:1.7; }
     .recurring-page .rec-plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px; direction: rtl; margin: 0 0 1rem; }
+        gap: 14px; direction: inherit; margin: 0 0 1rem; }
     .recurring-page .rec-plan { padding: 19px; background: light-dark(#fff, var(--night-panel)); border: 1px solid light-dark(#e0e9de, var(--night-line));
         border-radius: 18px; text-align: center; box-shadow:0 12px 28px -26px #123b2a70; }
     .recurring-page .rec-plan strong { display: block; color: light-dark(#193b29, var(--night-ink)); font-size: 1.2rem; }
@@ -23,7 +23,7 @@
         background: light-dark(#c8f36b, var(--night-raised)); padding: 7px 13px; color: light-dark(#193b29, var(--night-ink)); font-weight: 800; }
     .recurring-page .rec-shell { max-width: 860px; margin: 0 auto; border: 1px solid light-dark(#e0e9de, var(--night-line));
         background: light-dark(#fff, var(--night-panel)); padding: clamp(18px, 3vw, 32px); border-radius: 22px;
-        box-shadow: 0 14px 32px -28px #123b2a70; direction: rtl; }
+        box-shadow: 0 14px 32px -28px #123b2a70; direction: inherit; }
     .recurring-page .rec-shell h2 { margin:0 0 .45rem; color:light-dark(#193b29, var(--night-ink)); font-size:1.25rem; }
     .recurring-page .rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 18px; }
@@ -64,7 +64,7 @@
 
 @section('content')
 <div class="wrap page recurring-page">
-    <a href="{{ isset($website) ? route('gang.sites.courts',$website->slug) : route('courtbook.courts') }}" class="recurring-back"><span aria-hidden="true">→</span> {{ __('Explore Courts') }}</a>
+    <a href="{{ isset($website) ? route('gang.sites.courts',$website->slug) : route('courtbook.courts') }}" class="recurring-back"><span aria-hidden="true">{{ app()->isLocale('ar') ? '→' : '←' }}</span> {{ __('Explore Courts') }}</a>
     <div class="rec-intro">
         <span class="eyebrow">{{ isset($website) ? $website->name : __('Gang subscription') }}</span>
         <h1>{{ __('Set a regular time to play each week') }}</h1>

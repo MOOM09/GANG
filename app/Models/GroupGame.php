@@ -20,6 +20,7 @@ class GroupGame extends Model
         'start_time',
         'end_time',
         'max_players',
+        'gender_restriction',
         'player_price',
         'status',
     ];

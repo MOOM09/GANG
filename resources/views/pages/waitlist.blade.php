@@ -76,6 +76,9 @@
                     </tbody>
                 </table>
             </div>
+            @if ($requests->hasPages())
+                <div class="bookings-pagination">{{ $requests->links('components.gang-pagination') }}</div>
+            @endif
         @else
             <p class="muted">{{ __('Log in to view your waiting lists.') }}</p>
             <a class="button" href="{{ route('login') }}">{{ __('Log in') }}</a>

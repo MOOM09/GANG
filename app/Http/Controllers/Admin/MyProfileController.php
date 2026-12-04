@@ -31,7 +31,10 @@ class MyProfileController extends Controller
             'phone' => ['nullable', 'string', 'max:30'],
         ]);
 
-        $admin->update($validated);
+        $admin->fill($validated);
+        if ($admin->isDirty('email')) $admin->email_verified_at = null;
+        if ($admin->isDirty('phone')) $admin->phone_verified_at = null;
+        $admin->save();
 
         return redirect()
             ->route('admin.profile.index')

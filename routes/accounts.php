@@ -155,6 +155,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
     });
 
     Route::middleware('auth:admin')->group(function () {
+        Route::get('/verify-email', [\App\Http\Controllers\Auth\OwnerEmailVerificationController::class, 'notice'])->name('verification.notice');
+        Route::post('/verify-email', [\App\Http\Controllers\Auth\OwnerEmailVerificationController::class, 'verify'])->middleware('throttle:10,1')->name('verification.verify');
+        Route::get('/verify-phone', [\App\Http\Controllers\Auth\OwnerEmailVerificationController::class, 'phone'])->name('verification.phone');
+        Route::post('/verify-phone', [\App\Http\Controllers\Auth\OwnerEmailVerificationController::class, 'verifyPhone'])->middleware('throttle:10,1')->name('verification.phone.confirm');
+        Route::post('/verify-phone/send', [\App\Http\Controllers\Auth\OwnerEmailVerificationController::class, 'sendPhone'])->middleware('throttle:6,1')->name('verification.phone.send');
+        Route::post('/email/verification-notification', [\App\Http\Controllers\Auth\OwnerEmailVerificationController::class, 'send'])->middleware('throttle:6,1')->name('verification.send');
 
         // Available to all logged-in owners
         Route::get('/pending', [OwnerApplicationController::class, 'index'])
@@ -229,7 +235,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             // Subscriptions Management
             Route::get('/subscriptions/players', [SubscriptionController::class, 'players'])
                 ->name('subscriptions.players');
-            Route::resource('subscriptions', SubscriptionController::class);
+            Route::resource('subscriptions', SubscriptionController::class)->except(['destroy']);
 
             // Preserve Tarifi subscription URL
             Route::get('/subscription', [SubscriptionController::class, 'index'])
@@ -237,7 +243,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
             // Group Games Management
             Route::resource('group-games', GroupGameController::class)
-                ->except(['show']);
+                ->except(['show', 'create']);
 
             Route::patch('/group-games/{id}/cancel', [GroupGameController::class, 'cancel'])
                 ->name('group-games.cancel');

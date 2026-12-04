@@ -18,6 +18,7 @@ class ProfileUpdateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'gender' => ['nullable', 'in:female,male,prefer_not_to_say'],
             'email' => [
                 'required',
                 'string',

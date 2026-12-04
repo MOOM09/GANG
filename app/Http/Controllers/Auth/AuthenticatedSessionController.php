@@ -28,6 +28,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        if (!$request->user('web')->hasVerifiedEmail()) return \App\Services\PlayerEmailVerificationFlow::notice($request);
         return redirect()->intended(route('courtbook.bookings'));
     }
 

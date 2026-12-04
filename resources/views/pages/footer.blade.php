@@ -10,7 +10,7 @@
             <h2>{{ __('Explore') }}</h2>
             <a href="{{ route('courtbook.courts') }}">{{ __('Explore courts') }}</a>
             <a href="{{ route('courtbook.nearby') }}">{{ __('Nearby Courts') }}</a>
-            <a href="{{ route('games.index') }}">{{ __('Find Games') }}</a>
+            <a href="{{ route('games.index') }}">{{ __('Group Games') }}</a>
             <a href="{{ route('waitlist.index') }}">{{ __('Waiting list') }}</a>
         </nav>
 
@@ -24,7 +24,7 @@
             <span class="site-footer-cta-icon" aria-hidden="true">⚽</span>
             <h2>{{ __('Ready for your next game?') }}</h2>
             <p>{{ __('Pick a sport and we’ll help you find a place to play.') }}</p>
-            <a href="{{ route('courtbook.courts') }}">{{ __('Find a court') }} <span aria-hidden="true">↗</span></a>
+            <a href="{{ route('courtbook.courts') }}">{{ __('Find a court') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</span></a>
             <a class="site-footer-owner-login" href="{{ route('admin.login') }}" aria-label="{{ __('Court owner sign-in') }}">{{ __('Own a court? Log in') }}</a>
         </section>
     </div>

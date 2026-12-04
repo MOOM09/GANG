@@ -51,7 +51,7 @@
 
 @section('content')
 <div class="wrap page gang-invoice">
-  <a class="invoice-back" href="{{ \App\Services\TenantFlow::url('courtbook.my-subscriptions') }}"><span aria-hidden="true">→</span> {{ __('My subscriptions') }}</a>
+  <a class="invoice-back" href="{{ \App\Services\TenantFlow::url('courtbook.my-subscriptions') }}"><span aria-hidden="true">{{ app()->isLocale('ar') ? '→' : '←' }}</span> {{ __('My subscriptions') }}</a>
 
   <header class="invoice-hero">
     <span class="eyebrow">{{ isset($website) ? $website->name : __('Gang subscription') }}</span>
@@ -117,7 +117,7 @@
       <div class="invoice-actions">
         <form method="POST" action="{{ \App\Services\TenantFlow::url('subscriptions.stripe.checkout', $subscription) }}">
           @csrf
-          <button type="submit" class="invoice-pay-button">{{ __('Pay for your subscription') }} <span aria-hidden="true">←</span> {{ number_format($afterDiscount, 2) }} {{ __('JOD') }}</button>
+          <button type="submit" class="invoice-pay-button">{{ __('Pay for your subscription') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span> {{ number_format($afterDiscount, 2) }} {{ __('JOD') }}</button>
         </form>
         <p class="invoice-note">{{ __('Your slots are held temporarily until you pay or cancel the request.') }}</p>
       </div>

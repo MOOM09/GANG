@@ -33,7 +33,6 @@ class StripeBookingPaymentService
             || (string) ($metadata->booking_id ?? '') !== (string) $payment->booking_id
             || (string) ($metadata->stage ?? '') !== (string) $payment->payment_stage
             || $session->mode !== 'payment'
-            // Preserve the existing Checkout amount convention (amount * 100).
             || (int) $session->amount_total !== (int) round((float) $payment->amount * 100)) {
             throw new RuntimeException('Stripe session does not match this payment.');
         }
@@ -58,10 +57,11 @@ class StripeBookingPaymentService
             'transaction_reference' => $session->payment_intent,
             'payment_date' => now(),
         ]);
-        if ($payment->payment_stage === 'deposit') {
+        if ($payment->payment_stage === 'deposit')
+            {
             $booking->update(['booking_status' => 'confirmed', 'confirmed_at' => now()]);
             app(BookingSmsService::class)->confirmed($booking);
-        }
+            }
     }
 
     /** Expire a pending checkout or reconcile a completed card payment before releasing a slot. */

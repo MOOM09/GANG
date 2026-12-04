@@ -1,0 +1,132 @@
+/* GANG — locale-aware direction and monetary display */
+html[lang="ar"] { direction: rtl; }
+html[lang="en"] { direction: ltr; }
+html[dir] body { direction: inherit; }
+html[dir] .login-page .details.login-auth-layout,
+html[dir] .recurring-page .rec-plans,
+html[dir] .recurring-page .rec-shell { direction: inherit !important; }
+html[dir="rtl"] :is(h1,h2,h3,h4,h5,h6) { letter-spacing: normal; }
+html[dir="rtl"] :is(.login-form-card label,.login-form-heading,.rec-field label,.sidebar-bottom button.sidebar-link,.dashboard-layout th,.dashboard-layout td,.overview-table th,.overview-table td) { text-align: start !important; }
+html[dir] .assistant-rate { text-align: end; }
+html[dir="rtl"] .profile-detail-value:not([dir="ltr"]) { direction: inherit; text-align: start; unicode-bidi: plaintext; }
+html[dir] :is(input[type="email"],input[type="tel"],input[type="password"],input[type="url"],input[type="number"],input[type="date"],input[type="time"],input[autocomplete="one-time-code"],input[name="otp"],input[name="code"]) { direction: ltr !important; unicode-bidi: isolate; }
+html[dir="rtl"] :is(input[type="text"],input:not([type]),textarea,select):not([dir="ltr"]):not([name="otp"]):not([name="code"]):not([autocomplete="one-time-code"]) { direction: rtl; text-align: start; }
+html[dir="rtl"] :is(input[type="text"],textarea)[dir="ltr"] { direction: ltr; }
+/* Keep Leaflet controls, maps, rating stars, logos and SVG geometry unchanged. */
+:root { --gang-money: #146b36; }
+html[data-gang-theme="dark"] { --gang-money: #c8f36b; }
+@media (prefers-color-scheme: dark) {
+    html:not([data-gang-theme="light"]) { --gang-money: #c8f36b; }
+}
+body :is(.gang-money,.price,.home-court-price,.cb-court-price,.court-price-list dd,.court-booking-price strong,.booking-live-total > strong,.visa-order-amount > strong,.game-detail-price-row > strong,.court-price strong,.court-prices strong,.assistant-rate > strong) {
+    color: var(--gang-money) !important;
+    color: light-dark(#146b36,#c8f36b) !important;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+body .gang-money { unicode-bidi: isolate; white-space: nowrap; }
+body :is(.home-court-price,.court-list-card .price,.cb-court-price,.court-price-list dd) { font-size: max(1rem, 1em); }
+body :is(.booking-live-total > strong,.game-detail-price-row > strong) { font-size: max(1.15rem, 1em); }
+body :is(.home-court-price,.court-price-list dd,.cb-court-price) small { color: inherit; }
+/* Keep monetary labels on high contrast buttons in their original foreground. */
+body :is(button,a.button,a.btn,a.admin-button) .gang-money { color: inherit !important; }
+/* GANG — Larger and clearer prices */
+
+body .gang-money {
+    font-size: 1.4rem !important;
+    font-weight: 900 !important;
+}
+
+/* Court cards and court details */
+body :is(
+    .price,
+    .home-court-price,
+    .cb-court-price,
+    .court-price-list dd,
+    .game-detail-price-row > strong
+) {
+    font-size: 1.6rem !important;
+    font-weight: 900 !important;
+}
+
+/* Booking total and payment */
+body :is(
+    #booking-preview-total,
+    #estimated-total,
+    #estimated-deposit,
+    #estimated-balance,
+    .visa-order-amount > strong
+) {
+    font-size: 1.7rem !important;
+    font-weight: 900 !important;
+    color: var(--gang-money) !important;
+}
+
+body :is(
+    #estimated-total,
+    #estimated-deposit,
+    #estimated-balance
+) .gang-money {
+    font-size: inherit !important;
+}
+
+/* BEGIN GANG RTL INPUT AND PASSWORD FIX */
+/* Arabic search/text controls, including dir=auto when the field is empty. */
+html:lang(ar) body :is(input[type="search"], input[name="search"], input[type="text"], input:not([type]), textarea, select):not([dir="ltr"]):not([name="otp"]):not([name="code"]):not([autocomplete="one-time-code"]) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+html:lang(ar) body :is(input[type="search"], input[name="search"]) {
+    direction: rtl !important;
+    text-align: right !important;
+}
+/* Keep email, phone, numbers, and codes readable LTR, aligned to the right. */
+html:lang(ar) body :is(input[type="email"], input[type="tel"], input[type="url"], input[type="number"], input[type="password"], input[autocomplete="one-time-code"], input[name="otp"], input[name="code"]) {
+    direction: ltr !important;
+    text-align: right !important;
+}
+html:lang(ar) body :is(input, textarea)::placeholder {
+    text-align: right !important;
+}
+html:lang(en) body :is(input[type="search"], input[name="search"], input[type="text"], input:not([type]), textarea, select):not([dir="rtl"]) {
+    direction: ltr !important;
+    text-align: left !important;
+}
+/* Explicit physical padding: the input is LTR even when the wrapper is RTL.
+   Apply to both text and password types so revealing the value never shifts it. */
+html:lang(ar) body .gang-password-field > input {
+    direction: ltr !important;
+    text-align: right !important;
+    padding-left: 3.4rem !important;
+    padding-right: 1rem !important;
+    width: 100%;
+    box-sizing: border-box;
+}
+html:lang(ar) body .gang-password-field > .gang-password-eye {
+    left: .35rem !important;
+    right: auto !important;
+    z-index: 2;
+}
+html:lang(en) body .gang-password-field > input {
+    direction: ltr !important;
+    text-align: left !important;
+    padding-left: 1rem !important;
+    padding-right: 3.4rem !important;
+    width: 100%;
+    box-sizing: border-box;
+}
+html:lang(en) body .gang-password-field > .gang-password-eye {
+    right: .35rem !important;
+    left: auto !important;
+    z-index: 2;
+}
+.gang-password-field > input::-ms-reveal { display: none; }
+/* Table labels and dashboard controls follow the document language. */
+html:lang(ar) body :is(.admin-table,.reservations-table,.overview-table) :is(th,td),
+html:lang(ar) body .sidebar-bottom button.sidebar-link {
+    text-align: right !important;
+}
+html:lang(ar) body :is(.login-form-card label,.login-form-heading,.rec-field label) {
+    text-align: right !important;
+}
+/* END GANG RTL INPUT AND PASSWORD FIX */

@@ -41,7 +41,7 @@
                     </span>
                     <span class="overview-stat-label">{{ $stat['label'] }}</span>
                     <strong>{{ is_numeric($stat['value']) ? number_format($stat['value']) : $stat['value'] }}</strong>
-                    <span class="overview-stat-foot">{{ __('Current total') }} <i aria-hidden="true">↗</i></span>
+                    <span class="overview-stat-foot">{{ __('Current total') }} <i aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</i></span>
                 </article>
             @endforeach
         </section>
@@ -73,17 +73,17 @@
                     <div><span class="overview-section-kicker">{{ __('QUICK ACTIONS') }}</span><h3>{{ __('Manage your venue') }}</h3></div>
                 </div>
                 <p>{{ __('Keep your facilities and bookings up to date.') }}</p>
-                <a class="overview-action-link" href="{{ route('admin.courts.create') }}">{{ __('Add a court') }} <span aria-hidden="true">→</span></a>
+                <a class="overview-action-link" href="{{ route('admin.courts.create') }}">{{ __('Add a court') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></a>
                 <div class="overview-action-divider"></div>
-                <a class="overview-quick-link" href="{{ route('admin.courts.index') }}"><span class="overview-quick-icon">⌂</span><span><strong>{{ __('My courts') }}</strong><small>{{ __('Manage your facility listings') }}</small></span><b aria-hidden="true">↗</b></a>
-                <a class="overview-quick-link" href="{{ route('admin.reservations.index') }}"><span class="overview-quick-icon overview-quick-icon-blue">▦</span><span><strong>{{ __('Reservations') }}</strong><small>{{ __('Review upcoming bookings') }}</small></span><b aria-hidden="true">↗</b></a>
+                <a class="overview-quick-link" href="{{ route('admin.courts.index') }}"><span class="overview-quick-icon">⌂</span><span><strong>{{ __('My courts') }}</strong><small>{{ __('Manage your facility listings') }}</small></span><b aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</b></a>
+                <a class="overview-quick-link" href="{{ route('admin.reservations.index') }}"><span class="overview-quick-icon overview-quick-icon-blue">▦</span><span><strong>{{ __('Reservations') }}</strong><small>{{ __('Review upcoming bookings') }}</small></span><b aria-hidden="true">{{ app()->isLocale('ar') ? '↖' : '↗' }}</b></a>
             </aside>
         </div>
 
         <section class="overview-panel overview-table-panel">
             <div class="overview-panel-head">
                 <div><h3>{{ __('My courts') }}</h3></div>
-                <a class="overview-view-all" href="{{ route('admin.courts.index') }}">{{ __('View all') }} <span aria-hidden="true">→</span></a>
+                <a class="overview-view-all" href="{{ route('admin.courts.index') }}">{{ __('View all') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></a>
             </div>
 
 <div class="overview-table-wrap">
@@ -140,13 +140,12 @@
     </table>
 </div>
 
-            </div>
         </section>
 
         <section class="overview-panel overview-table-panel">
             <div class="overview-panel-head">
                 <div><span class="overview-section-kicker">{{ __('LATEST ACTIVITY') }}</span><h3>{{ __('Recent reservations') }}</h3></div>
-                <a class="overview-view-all" href="{{ route('admin.reservations.index') }}">{{ __('View all') }} <span aria-hidden="true">→</span></a>
+                <a class="overview-view-all" href="{{ route('admin.reservations.index') }}">{{ __('View all') }} <span aria-hidden="true">{{ app()->isLocale('ar') ? '←' : '→' }}</span></a>
             </div>
             <div class="overview-table-wrap">
                 <table class="overview-table admin-table">

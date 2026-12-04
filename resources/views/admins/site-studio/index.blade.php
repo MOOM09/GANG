@@ -508,7 +508,7 @@
                 <x-dashboard-status :state="$website->is_published ? 'active' : 'draft'"
                     :label="$website->is_published ? 'Published' : 'Draft'" />
                 <x-dashboard-status :state="$website->is_active ? 'active' : 'inactive'"
-                    :label="$website->is_active ? 'Active' : 'Disabled by an administrator'" />
+                    :label="$website->is_active ? 'Active' : 'Disabled by an Admin'" />
 
                 <p class="studio-hint">
                     @if ($website->trial_ends_at)

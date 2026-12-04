@@ -54,3 +54,52 @@
     [dir="rtl"] .dashboard-layout .owner-sidebar:not(.open) { transform: translateX(100%); }
     [dir="rtl"] .dashboard-layout .owner-main { margin-right: 0; }
 }
+/* GANG Unified Typography */
+
+@font-face {
+    font-family: 'Gang Cairo';
+    src: url('../../courtbook-assets/fonts/cairo-arabic-wght-normal.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 200 1000;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Gang Manrope';
+    src: url('../../courtbook-assets/fonts/manrope-latin-wght-normal.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+}
+
+html:lang(ar),
+html:lang(ar) body,
+html:lang(ar) body *:not(:where(
+    svg, svg *, i,
+    [class*="icon"],
+    [class^="fa-"],
+    [class*=" fa-"],
+    pre, pre *, code, code *
+)) {
+    font-family: 'Gang Cairo', 'Gang Manrope', sans-serif !important;
+}
+
+/* GANG auth input clarity: common player and owner forms */
+.login-page .details.login-auth-layout { direction: inherit; }
+.login-page .details.login-auth-layout .login-form-card { gap: 1rem; }
+.login-page .owner-register-fields { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.login-page .login-form-card :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+    width: 100%; min-height: 48px; box-sizing: border-box;
+    border: 1.5px solid light-dark(#9aac9e, #84998a) !important;
+    background: light-dark(#ffffff, #182820) !important;
+    color: light-dark(#183729, #f1f8f3) !important;
+    border-radius: 12px; padding: .7rem .85rem;
+    font-family: inherit; font-size: .9rem;
+}
+.login-page .login-form-card :is(input, select, textarea):focus {
+    border-color: #24905d !important; outline: 3px solid #24905d40; outline-offset: 1px;
+}
+.login-page .login-form-card [aria-invalid="true"] { border-color: #c83c3c !important; }
+.login-page .login-form-card input::placeholder { color: light-dark(#687b70, #acbdb1); opacity: 1; }
+.login-page .owner-register-page .login-form-heading > div { gap: .55rem; }
+.login-page.owner-register-page .login-form-heading > div { gap: .55rem; }

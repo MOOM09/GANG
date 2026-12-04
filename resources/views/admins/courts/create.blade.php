@@ -4,24 +4,10 @@
 @section('page-title', 'Add New Court')
 
 @section('content')
-
-
-<style>
-    #court-map {
-        height: 350px;
-        width: 100%;
-        margin-top: 12px;
-        border-radius: 12px;
-        position: relative;
-        z-index: 0;
-        overflow: hidden;
-    }
-</style>
-
 <div class="dashboard-wrapper">
 
     {{-- Page Header --}}
-    <x-super-admin.page-header title="{{ __('Add Court') }}" description="{{ __('Set the court location, working hours, and prices.') }}">
+    <x-super-admin.page-header title="{{ __('Add Court') }}" description="{{ __('Set the court details, working hours, and prices.') }}">
         <x-slot:actions>
             <a class="admin-button admin-button-outline" href="{{ route('admin.courts.index') }}">{{ __('Back to my courts') }}</a>
         </x-slot:actions>
@@ -84,35 +70,6 @@
                 <small class="text-danger">{{ $message }}</small>
                 @enderror
             </div>
-
-
-            {{-- Court Location --}}
-            <div class="form-group">
-                <label class="form-label">{{ __('Court Location') }}</label>
-                <p>{{ __('Click on the map to select your court location.') }}</p>
-
-                <button type="button" id="my-location-btn">
-                    {{ __('📍 Use My Location') }}
-                </button>
-
-                <p id="location-message"></p>
-                <div id="court-map"></div>
-
-                <input type="hidden" name="latitude" id="latitude"
-                    value="{{ old('latitude') }}">
-
-                <input type="hidden" name="longitude" id="longitude"
-                    value="{{ old('longitude') }}">
-
-                @error('latitude')
-                <small class="text-danger">{{ $message }}</small>
-                @enderror
-
-                @error('longitude')
-                <small class="text-danger">{{ $message }}</small>
-                @enderror
-            </div>
-
             <div class="form-group">
                 <label class="form-label" for="image">{{ __('Court Image') }}</label>
 
@@ -264,87 +221,5 @@
     </div>
 
 </div>
-
-<link rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-<script>
-    // Default map location: Amman, Jordan
-    const defaultLat = 31.9539;
-    const defaultLng = 35.9106;
-
-    const savedLat = document.getElementById('latitude').value;
-    const savedLng = document.getElementById('longitude').value;
-
-    const startLat = savedLat ? Number(savedLat) : defaultLat;
-    const startLng = savedLng ? Number(savedLng) : defaultLng;
-
-    const map = L.map('court-map').setView([startLat, startLng], 13);
-
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors',
-        maxZoom: 19
-    }).addTo(map);
-
-    let marker = null;
-
-    function selectLocation(lat, lng) {
-        document.getElementById('latitude').value = lat;
-        document.getElementById('longitude').value = lng;
-
-        if (marker) {
-            marker.setLatLng([lat, lng]);
-        } else {
-            marker = L.marker([lat, lng]).addTo(map);
-        }
-    }
-
-    if (savedLat && savedLng) {
-        selectLocation(startLat, startLng);
-    }
-
-    // Select court location by clicking the map
-    map.on('click', function(event) {
-        selectLocation(event.latlng.lat, event.latlng.lng);
-    });
-
-
-
-
-    const locationBtn = document.getElementById('my-location-btn');
-    const locationMessage = document.getElementById('location-message');
-
-    locationBtn.addEventListener('click', function() {
-
-        if (!navigator.geolocation) {
-            locationMessage.textContent = @js(__('Geolocation is not supported.'));
-            return;
-        }
-
-        locationMessage.textContent = @js(__('Getting your location...'));
-
-        navigator.geolocation.getCurrentPosition(
-            function(position) {
-                const lat = position.coords.latitude;
-                const lng = position.coords.longitude;
-
-                map.setView([lat, lng], 16);
-                selectLocation(lat, lng);
-
-                locationMessage.textContent = @js(__('Location selected successfully!'));
-            },
-            function() {
-                locationMessage.textContent =
-                    @js(__('Unable to get your location. Please select it manually.'));
-            }, {
-                enableHighAccuracy: true,
-                timeout: 10000
-            }
-        );
-
-    });
-</script>
 
 @endsection

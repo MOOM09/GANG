@@ -17,8 +17,13 @@ class EmailVerificationNotificationController extends Controller
             return redirect()->intended(route('courtbook.home', absolute: false));
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        try {
+            $request->user()->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            report($e);
+            return back()->withErrors(['email' => __('Could not send the verification email. Please try again.')]);
+        }
 
-        return back()->with('status', 'verification-link-sent');
+        return back()->with('status', 'verification-code-sent');
     }
 }

@@ -10,15 +10,19 @@ use RuntimeException;
 use Stripe\StripeClient;
 
 class StripeRefundService
-{
+{ // Dependency Injection
     public function __construct(private StripeBookingPaymentService $stripePayments) {}
 
-    /** Called inside the existing booking cancellation transaction. No refund API call here. */
+   
     public function prepare(Booking $booking, bool $eligible): void
     {
-        $payments = $booking->payments()->whereNull('game_player_id')->lockForUpdate()->get();
+        $payments = $booking->payments()
+        ->whereNull('game_player_id')
+        ->lockForUpdate()
+        ->get();
         foreach ($payments as $payment) {
-            $this->stripePayments->settleBeforeCancellation($booking, $payment);
+            $this->stripePayments
+            ->settleBeforeCancellation($booking, $payment);
             if ($payment->status !== 'successful' || $payment->refund_status !== null) {
                 continue;
             }
@@ -27,7 +31,7 @@ class StripeRefundService
                 continue;
             }
             $reference = (string) $payment->transaction_reference;
-            // Demo references are never sent to Stripe; cash/manual payments need human handling.
+            
             if ($payment->payment_method === 'card' && str_starts_with($reference, 'demo_')) {
                 $payment->update(['refund_status' => 'demo_refunded', 'status' => 'refunded',
                     'refund_requested_at' => now(), 'refunded_at' => now()]);
@@ -45,8 +49,10 @@ class StripeRefundService
 
     public function processBooking(int $bookingId): void
     {
-        $ids = Payment::query()->where('booking_id', $bookingId)
-            ->whereIn('refund_status', ['requested', 'pending'])->pluck('id');
+        $ids = Payment::query()
+        ->where('booking_id', $bookingId)
+        ->whereIn('refund_status', ['requested', 'pending'])
+        ->pluck('id');
         foreach ($ids as $id) {
             $this->process((int) $id);
         }
@@ -57,7 +63,10 @@ class StripeRefundService
     {
         try {
             DB::transaction(function () use ($paymentId) {
-                $payment = Payment::query()->whereKey($paymentId)->lockForUpdate()->firstOrFail();
+                $payment = Payment::query()
+                ->whereKey($paymentId)
+                ->lockForUpdate()
+                ->firstOrFail();
                 if (!in_array($payment->refund_status, ['requested', 'pending'], true)
                     || $payment->status !== 'successful'
                     || $payment->booking?->booking_status !== 'cancelled'

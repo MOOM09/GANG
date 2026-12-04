@@ -29,7 +29,6 @@
         placeholder="Package, player, email, phone or court"
         :selects="[
         'status' => ['Status', 'All statuses', $statuses],
-        'schedule' => ['Schedule', 'All schedules', $scheduleOptions],
         'court_id' => ['Court', 'All courts', $courtOptions],
     ]" />
 
@@ -90,12 +89,9 @@
                             <td>
                                 <div class="super-admin-inline-actions">
                                     <a href="{{ route('admin.subscriptions.show', $subscription->id) }}" class="admin-button admin-button-outline">{{ __('View') }}</a>
-                                    <a href="{{ route('admin.subscriptions.edit', $subscription->id) }}" class="admin-button admin-button-outline">{{ __('Edit') }}</a>
-                                    <form action="{{ route('admin.subscriptions.destroy', $subscription->id) }}" method="POST" onsubmit="return confirm(@js(__('Are you sure you want to delete this subscription?')));">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="admin-button admin-button-danger">{{ __('Delete') }}</button>
-                                    </form>
+                                    @if ($subscription->status === 'pending' && $subscription->paid_at === null)
+                                        <a href="{{ route('admin.subscriptions.edit', $subscription->id) }}" class="admin-button admin-button-outline">{{ __('Edit') }}</a>
+                                    @endif
                                 </div>
                             </td>
                         </tr>

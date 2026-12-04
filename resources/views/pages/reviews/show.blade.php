@@ -8,7 +8,7 @@
 <div class="wrap page review-page">
   <header class="review-hero"><span class="review-eyebrow">{{ __('GANG · COMMUNITY FEEDBACK') }}</span><h1>{{ __('Review Details') }}</h1><p>{{ __('See what players are saying about their court experience.') }}</p></header>
   <div class="review-detail">
-    <a class="review-link review-back" href="{{ route('reviews.index') }}">← {{ __('Back to Reviews') }}</a>
+    <a class="review-link review-back" href="{{ route('reviews.index') }}">{{ app()->isLocale('ar') ? '→' : '←' }} {{ __('Back to Reviews') }}</a>
     @if(session('success'))<div class="review-alert" role="status">{{ session('success') }}</div>@endif
     <div class="review-card-top"><div class="review-author"><span class="review-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($review->user->name ?? 'U', 0, 1)) }}</span><div><strong>{{ $review->user->name ?? __('Unknown User') }}</strong><small>{{ __('Review') }} #{{ $review->id }}</small></div></div><span class="review-rating">{{ $review->rating }}/5</span></div>
     <div class="review-divider"></div>

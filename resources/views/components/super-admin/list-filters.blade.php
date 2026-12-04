@@ -37,7 +37,11 @@
         @endif
 
         <div class="dashboard-filter-actions">
-            <button type="submit" class="admin-button">{{ __('Filter') }}</button>
+            <button type="submit" class="admin-button" aria-label="{{ __('Filter') }}" title="{{ __('Filter') }}">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 5h16l-6.5 7.5v5l-3 1.5v-6.5L4 5z" />
+                </svg>
+            </button>
             <a href="{{ $context ? $action.'?'.\Illuminate\Support\Arr::query($context) : $action }}" class="admin-button admin-button-outline">{{ __('Clear filters') }}</a>
         </div>
     </form>

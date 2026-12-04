@@ -44,7 +44,7 @@ class ProfileTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+            ->assertRedirect('/courtbook/profile');
 
         $user->refresh();
 
@@ -66,7 +66,7 @@ class ProfileTest extends TestCase
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+            ->assertRedirect('/courtbook/profile');
 
         $this->assertNotNull($user->refresh()->email_verified_at);
     }

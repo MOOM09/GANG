@@ -19,7 +19,7 @@ class WaitingListController extends Controller
     {
         $requests = $request->user()
             ? WaitingList::with(['court.sports', 'groupGame', 'smsLogs' => fn ($query) => $query->latest()])
-                ->where('user_id', $request->user()->id)->latest()->get()
+                ->where('user_id', $request->user()->id)->latest()->paginate(10)->withQueryString()
             : collect();
         foreach ($requests as $entry) {
             if ($entry->group_game_id && $entry->status === 'accepted') {
@@ -48,6 +48,9 @@ class WaitingListController extends Controller
             $valid = $request->validate(['group_game_id' => ['required', 'integer', 'exists:group_games,id']]);
             DB::transaction(function () use ($request, $valid) {
                 $game = GroupGame::whereKey($valid['group_game_id'])->lockForUpdate()->firstOrFail();
+                if ($game->gender_restriction === 'female' && $request->user()->gender !== 'female') {
+                    throw ValidationException::withMessages(['group_game_id' => __('This game is for female players only. Set your gender to female in your profile to join.')]);
+                }
                 $startsAt = Carbon::parse($game->game_date->format('Y-m-d').' '.$game->start_time);
                 if (! in_array($game->status, ['open', 'full'], true) || $startsAt->lte(now())) {
                     throw ValidationException::withMessages(['group_game_id' => __('This game is not accepting waiting-list requests.')]);
@@ -231,6 +234,9 @@ class WaitingListController extends Controller
             $game = GroupGame::whereKey($waitingList->group_game_id)->lockForUpdate()->firstOrFail();
             $entry = WaitingList::whereKey($waitingList->id)->lockForUpdate()->firstOrFail();
             abort_unless((int) $entry->user_id === (int) $request->user()->id, 403);
+            if ($game->gender_restriction === 'female' && $request->user()->gender !== 'female') {
+                throw ValidationException::withMessages(['waiting_list' => __('This game is for female players only. Set your gender to female in your profile to join.')]);
+            }
             if ($entry->status !== 'offered' || ! $entry->offer_expires_at || $entry->offer_expires_at->lte(now())) {
                 throw ValidationException::withMessages(['waiting_list' => __('This 15-minute game offer has expired.')]);
             }

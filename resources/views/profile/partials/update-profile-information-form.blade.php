@@ -24,6 +24,16 @@
         </div>
 
         <div>
+            <x-input-label for="gender" :value="__('Gender')" />
+            <select id="gender" name="gender" class="mt-1 block w-full">
+                <option value="">{{ __('Prefer not to say') }}</option>
+                <option value="female" @selected(old('gender', $user->gender) === 'female')>{{ __('Female') }}</option>
+                <option value="male" @selected(old('gender', $user->gender) === 'male')>{{ __('Male') }}</option>
+            </select>
+            <x-input-error class="mt-2" :messages="$errors->get('gender')" />
+        </div>
+
+        <div>
             <x-input-label for="email" :value="__('Email')" />
             <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
             <x-input-error class="mt-2" :messages="$errors->get('email')" />

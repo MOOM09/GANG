@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Language middleware
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
+            \App\Http\Middleware\EnsureAccountEmailVerified::class,
         ]);
 
         // Custom admin middleware

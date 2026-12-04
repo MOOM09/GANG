@@ -26,7 +26,7 @@
             <x-slot:actions>
                 <span class="application-review-status" data-status="{{ $application->status }}">{{ $status }}</span>
                 <a class="admin-button admin-button-outline" href="{{ route('super_admin.applications.index') }}">
-                    <span aria-hidden="true">←</span> {{ __('Back to applications') }}
+                    <span aria-hidden="true">{{ app()->isLocale('ar') ? '→' : '←' }}</span> {{ __('Back to applications') }}
                 </a>
             </x-slot:actions>
         </x-super-admin.page-header>

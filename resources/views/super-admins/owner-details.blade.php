@@ -6,7 +6,7 @@
     <x-super-admin.page-header :title="$admin->name" :description="$admin->business_name" :reference="__('Owner #:number', ['number' => $admin->id])">
         <x-slot:actions>
             <a href="{{ route('super_admin.admins.index') }}" class="admin-button admin-button-outline">
-                <span aria-hidden="true">←</span> {{ __('Back to owners') }}
+                <span aria-hidden="true">{{ app()->isLocale('ar') ? '→' : '←' }}</span> {{ __('Back to owners') }}
             </a>
         </x-slot:actions>
     </x-super-admin.page-header>

@@ -17,6 +17,13 @@ class GoogleAuthController extends Controller
     public function redirect(): RedirectResponse
     {
         request()->session()->forget('tenant_google_slug');
+
+        if (! config('services.google.client_id') || ! config('services.google.client_secret') || ! config('services.google.redirect')) {
+            return redirect()->route('login')->withErrors([
+                'google' => 'Google sign-in is not configured. Add GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REDIRECT_URI to the application environment.',
+            ]);
+        }
+
         return Socialite::driver('google')->redirect();
     }
 
@@ -56,6 +63,7 @@ class GoogleAuthController extends Controller
 
         // Find user already linked to this Google account
         $user = User::where('google_id', $googleId)->first();
+        $newGoogleAccount = !$user;
 
         if (!$user) {
             // Do not automatically link an existing password account
@@ -90,6 +98,13 @@ class GoogleAuthController extends Controller
         Auth::guard('web')->login($user);
 
         $request->session()->regenerate();
+        if (!$user->hasVerifiedEmail()) {
+            if ($newGoogleAccount) {
+                try { $user->sendEmailVerificationNotification(); }
+                catch (\Throwable $e) { report($e); }
+            }
+            return \App\Services\PlayerEmailVerificationFlow::notice($request, $website->slug ?? null);
+        }
 
         if ($website) {
             if (!$user->phone_verified_at) return redirect()->route('gang.sites.phone.verify', $website->slug);

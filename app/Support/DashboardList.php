@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class DashboardList
 {
-    public const PER_PAGE = 15;
+    public const PER_PAGE = 10;
 
     public const COURT_STATUSES = ['pending', 'approved', 'rejected', 'inactive'];
 

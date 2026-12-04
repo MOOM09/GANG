@@ -26,6 +26,12 @@ class AdminAuthController extends Controller
             /** @var \App\Models\Admin $admin */
             $admin = Auth::guard('admin')->user();
 
+            if (in_array($admin->status, ['active', 'pending', 'rejected'], true) && !$admin->hasVerifiedEmail()) {
+                return redirect()->route('admin.verification.notice');
+            }
+            if (in_array($admin->status, ['active', 'pending', 'rejected'], true) && !$admin->phone_verified_at) {
+                return redirect()->route('admin.verification.phone');
+            }
             if ($admin->status === 'active') {
                 return redirect()->route('admin.dashboard');
             }

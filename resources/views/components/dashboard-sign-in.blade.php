@@ -27,7 +27,7 @@
         <div class="super-login-card">
             <section class="overview-welcome super-login-brand" aria-labelledby="super-login-brand-title">
                 <div class="super-login-brand-content">
-                    <img class="super-login-logo" src="{{ asset('courtbook-assets/images/gang-logo.png') }}" alt="" width="753" height="489">
+                    <x-gang-mark class="super-login-logo" />
                     <h2 id="super-login-brand-title">{{ __($copy['brand']) }}</h2>
                     <p>{{ __($copy['description']) }}</p>
                 </div>

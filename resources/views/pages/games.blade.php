@@ -1,6 +1,6 @@
 @extends('layouts.demo')
 
-@section('title', __('Find Games'))
+@section('title', __('Group Games'))
 @section('page', 'games')
 
 @section('content')
@@ -10,9 +10,9 @@
 		@endif
 		
 		@include('pages.heading', [
-			'eyebrow' => 'Find games',
-			'heading' => 'Find your next game',
-			'description' => 'Join a pickup game and meet players across Amman.',
+			'eyebrow' => 'Group Games',
+			'heading' => 'Find your next group game',
+			'description' => 'Join a group game and meet players across Amman.',
 		])
 		
 		@include('pages.games-section', ['games' => $games])

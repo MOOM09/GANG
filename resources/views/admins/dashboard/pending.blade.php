@@ -15,7 +15,7 @@
     <h2>{{ __('Hello,') }} {{ Auth::guard('admin')->user()->name }}</h2>
 
     @if (Auth::guard('admin')->user()->status === 'pending')
-    <p>{{ __('Your account is pending Super Admin approval.') }}</p>
+    <p>{{ __('Your account is pending Admin approval.') }}</p>
     @elseif (Auth::guard('admin')->user()->status === 'rejected')
     <p>{{ __('Your owner application has been rejected.') }}</p>
     @else

@@ -3,6 +3,10 @@
 @section('title', __('Explore Courts'))
 @section('page', 'courts')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('courtbook-assets/courts-list.css') }}?v=1">
+@endpush
+
 @section('content')
     <div class="wrap page courts-page">
         @include('pages.heading', [
